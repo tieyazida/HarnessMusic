@@ -58,6 +58,8 @@ public final class SettingsDrawer {
         content.findViewById(R.id.drawer_cache).setOnClickListener(v ->
                 showCacheDialog(context, app, () -> updateCacheSize(app, cacheSize),
                         dialog::dismiss));
+        content.findViewById(R.id.drawer_love).setOnClickListener(v ->
+                LovePowerDialog.show(context));
 
         dialog.setCanceledOnTouchOutside(true);
         dialog.show();

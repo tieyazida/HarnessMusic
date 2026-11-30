@@ -153,4 +153,7 @@
         volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
         dui nec risus. Maecenas non sodales nisi, vel dictum dolor.
     </string>
+    <string name="love_power">用爱发电</string>
+    <string name="love_power_sub">如果它帮到了你，可以请我喝杯奶茶</string>
+    <string name="love_power_hint">微信 / 支付宝 扫码即可支持，感谢你的喜欢</string>
 </resources>
