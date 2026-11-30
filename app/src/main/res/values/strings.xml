@@ -1,0 +1,155 @@
+<resources>
+    <string name="app_name">HarnessMusic</string>
+    <string name="action_settings">Settings</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_discover">发现</string>
+    <string name="tab_podcast">播客</string>
+    <string name="tab_mine">我的</string>
+
+    <!-- 首页 -->
+    <string name="search_hint">搜索歌曲、歌手、专辑</string>
+    <string name="search">搜索</string>
+    <string name="search_history">搜索历史</string>
+    <string name="hot_search">热门搜索</string>
+    <string name="clear">清空</string>
+    <string name="need_permission">需要授权才能读取本地音乐</string>
+    <string name="daily_recommend">每日推荐</string>
+    <string name="private_fm">私人FM</string>
+    <string name="playlist">歌单</string>
+    <string name="rank">排行榜</string>
+    <string name="radio">电台</string>
+    <string name="live">直播</string>
+    <string name="recommend_playlist">推荐歌单</string>
+    <string name="recommend_songs">推荐歌曲</string>
+    <string name="login_now">点击登录</string>
+    <string name="not_logged">未登录</string>
+
+    <!-- 我的 -->
+    <string name="my_favorite">我喜欢的音乐</string>
+    <string name="recent_play">最近播放</string>
+    <string name="local_music">本地音乐</string>
+    <string name="my_playlist">创建歌单</string>
+    <string name="import_playlist">导入歌单</string>
+    <string name="quick_recent">最近</string>
+    <string name="quick_local">本地</string>
+    <string name="quick_download">下载</string>
+    <string name="quick_import">导入</string>
+    <string name="dynamics">动态</string>
+    <string name="follows">关注</string>
+    <string name="fans">粉丝</string>
+
+    <!-- 播放器 -->
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="next_song">下一首</string>
+    <string name="prev_song">上一首</string>
+    <string name="play_list">播放列表</string>
+    <string name="lyrics">歌词</string>
+    <string name="no_lyrics">暂无歌词</string>
+    <string name="loading">加载中…</string>
+    <string name="load_failed">加载失败</string>
+    <string name="no_result">没有找到相关歌曲</string>
+    <string name="source_label">音源</string>
+
+    <!-- 通用 -->
+    <string name="back">返回</string>
+    <string name="play_all">播放全部</string>
+    <string name="song_count">共 %1$d 首</string>
+    <string name="more">更多</string>
+    <string name="delete">删除</string>
+    <string name="empty_favorite">还没有收藏的歌曲</string>
+    <string name="empty_history">还没有播放记录</string>
+    <string name="empty_local">没有扫描到本地音乐</string>
+    <string name="play_next">添加下一首</string>
+    <string name="like">喜欢</string>
+    <string name="add_to_playlist">收藏歌单</string>
+    <string name="download">下载</string>
+    <string name="download_music">下载音乐</string>
+    <string name="empty_download">还没有下载的音乐</string>
+    <string name="comment">评论</string>
+    <string name="share">分享</string>
+
+    <!-- 设置 / 缓存 -->
+    <string name="settings">设置</string>
+    <string name="general">通用</string>
+    <string name="cache_manage">管理缓存</string>
+    <string name="cache_image">图片缓存</string>
+    <string name="cache_audio">音频缓存</string>
+    <string name="cache_other">其他缓存</string>
+    <string name="cache_detail">详细清理缓存</string>
+    <string name="cache_tip">点击图片或歌曲即可勾选，支持多选</string>
+    <string name="cache_select_all">全选</string>
+    <string name="cache_select_none">取消全选</string>
+    <string name="cache_select_empty">请先勾选要清理的缓存</string>
+    <string name="cache_delete_selected">删除选中</string>
+    <string name="cache_delete_confirm">确定删除选中的 %1$d 项缓存吗？</string>
+    <string name="cache_deleted">已删除 %1$d 项缓存</string>
+    <string name="cache_selected_count_zero">已选 0 项</string>
+    <string name="cache_selected_count">已选 %1$d 项</string>
+    <string name="cache_tab_count">%1$s（%2$d）</string>
+    <string name="cache_empty_images">暂无图片缓存</string>
+    <string name="cache_empty_audio">暂无音频缓存</string>
+    <string name="cache_unknown_song">未知歌曲</string>
+    <string name="cache_total">合计 %1$s</string>
+    <string name="cache_calculating">计算中…</string>
+    <string name="cache_clear">清理</string>
+    <string name="cache_clear_all">清理全部</string>
+    <string name="cache_cleared">缓存已清理</string>
+    <string name="cache_hint">只清理临时缓存，不会删除已下载的音乐。清理后再次播放会重新下载。</string>
+    <string name="close">关闭</string>
+    <string name="cancel">取消</string>
+
+    <!-- 登录 -->
+    <string name="login_title">登录</string>
+    <string name="login_subtitle">登录后可同步会员身份与个人歌单</string>
+    <string name="login_tab_netease">网易云音乐</string>
+    <string name="login_tab_kugou">酷狗音乐</string>
+    <string name="login_tab_qqmusic">QQ音乐</string>
+    <string name="login_qr_desc">登录二维码</string>
+    <string name="login_status_loading">正在获取二维码…</string>
+    <string name="login_qr_tip_netease">打开网易云音乐 App，扫一扫登录</string>
+    <string name="login_qr_tip_kugou">打开酷狗音乐 App，扫一扫登录</string>
+    <string name="login_refresh">刷新二维码</string>
+    <string name="login_relogin">重新扫码</string>
+    <string name="login_logout">退出登录</string>
+    <string name="login_help">提示：二维码 5 分钟内有效。登录成功后 Cookie 仅保存在本机，不会上传到任何服务器。</string>
+
+    <!-- QQ 音乐免扫码登录 -->
+    <string name="login_qr_tip_qqmusic">微信扫码需要另一台设备；同一台手机请用下方免扫码登录</string>
+    <string name="login_qq_alt_title">免扫码登录</string>
+    <string name="login_qq_alt_desc">手机号验证码登录，或使用 QQ 帐号在网页中登录</string>
+    <string name="login_phone_hint">手机号</string>
+    <string name="login_phone_code_hint">6 位验证码</string>
+    <string name="login_send_code">获取验证码</string>
+    <string name="login_send_code_retry">%1$d 秒后重发</string>
+    <string name="login_phone_submit">登录</string>
+    <string name="login_phone_sending">发送中…</string>
+    <string name="login_phone_logging">登录中…</string>
+    <string name="login_phone_invalid">请输入正确的手机号</string>
+    <string name="login_phone_code_invalid">请输入 6 位验证码</string>
+    <string name="login_phone_sent">验证码已发送</string>
+    <string name="login_web_login">用 QQ 帐号网页登录</string>
+    <string name="login_qq_web_title">QQ 帐号登录</string>
+    <string name="login_qq_web_hint">若页面显示二维码，请点「使用账号密码登录」；登录成功后自动返回</string>
+    <string name="login_qq_web_failed">登录失败</string>
+    <string name="login_qq_web_retry">重试</string>
+    <string name="login_qq_web_close">关闭</string>
+    <string name="login_qq_web_captcha_title">安全验证</string>
+    <string name="login_qq_web_captcha_message">需要先在浏览器完成安全验证，再回来获取验证码。</string>
+    <string name="login_qq_web_captcha_open">打开验证</string>
+    <string name="login_qq_web_captcha_cancel">取消</string>
+    <string name="mine_account_hint">点击管理登录账号</string>
+    <string name="mine_logged_in">已登录 · %1$s</string>
+
+    <!-- 保留（旧模板引用） -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="lorem_ipsum">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
+        volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
+        dui nec risus. Maecenas non sodales nisi, vel dictum dolor.
+    </string>
+</resources>

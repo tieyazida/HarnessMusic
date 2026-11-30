@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 本应用以浅色网易云风格为主，夜间同样使用浅色主题 -->
+    <style name="Base.Theme.ClaudeMusic" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/netease_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/netease_red</item>
+        <item name="android:statusBarColor">@color/bg_light</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

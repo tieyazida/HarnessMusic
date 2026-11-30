@@ -1,0 +1,42 @@
+# Gradle / Android build artifacts
+*.iml
+.gradle/
+/local.properties
+/local.properties.bak
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+.gradle-cache/
+
+# IDE
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
+*.hprof
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime logs & dumps (large, machine specific)
+logly.txt
+*.log
+ui.xml
+
+# Local debugging / reverse-engineering scratch files
+.tmp_*
+kg_search.json
+deobf/
+dist/
+.screens/
+
+# Built APK / R8 mapping
+/app/release/
+
+# Signing material — never commit
+*.jks
+*.keystore
+keystore.properties
+store.properties

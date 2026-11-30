@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/lyric_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minLines="1"
+        android:lineHeight="24dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="15sp"
+        android:text="" />
+
+    <TextView
+        android:id="@+id/lyric_trans"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="2dp"
+        android:lineHeight="18dp"
+        android:textColor="#66FFFFFF"
+        android:textSize="12sp"
+        android:text="" />
+</LinearLayout>

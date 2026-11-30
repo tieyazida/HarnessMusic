@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- 网易云品牌红 -->
+    <color name="netease_red">#EC4141</color>
+    <color name="netease_red_dark">#D33A31</color>
+    <color name="netease_red_light">#FCE9E9</color>
+
+    <!-- 背景（深色） -->
+    <color name="bg_light">#1E1E1E</color>
+    <color name="bg_gray">#2A2A2A</color>
+    <color name="bg_player">#D8D8D8</color>
+
+    <!-- 文本（浅色） -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#AAAAAA</color>
+    <color name="text_hint">#777777</color>
+
+    <!-- 分割线 -->
+    <color name="divider">#333333</color>
+
+    <!-- 封面占位底色 -->
+    <color name="bg_cover_circle">#333333</color>
+
+    <!-- 播放器状态栏 -->
+    <color name="bg_player_status">#1E1E1E</color>
+</resources>
