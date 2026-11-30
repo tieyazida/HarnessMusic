@@ -5,18 +5,26 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="8dp"
+    android:paddingVertical="7dp"
     android:background="?attr/selectableItemBackground">
 
-    <TextView
-        android:id="@+id/song_index"
-        android:layout_width="24dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textColor="@color/text_secondary"
-        android:textSize="14sp"
-        android:text="" />
+    <!-- 多选态圆形勾选框：默认隐藏，进入多选后占用左侧 30dp -->
+    <FrameLayout
+        android:id="@+id/song_check"
+        android:layout_width="30dp"
+        android:layout_height="40dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/song_check_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_check_circle_outline"
+            app:tint="@color/text_hint" />
+    </FrameLayout>
 
     <FrameLayout
         android:layout_width="44dp"
@@ -51,15 +59,37 @@
         android:orientation="vertical"
         android:layout_marginStart="12dp">
 
-        <TextView
-            android:id="@+id/song_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:singleLine="true"
-            android:ellipsize="end"
-            android:text="" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/song_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxWidth="220dp"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/song_vip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_vip_tag"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="1dp"
+                android:text="VIP"
+                android:textColor="@color/vip_gold"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/song_singer"
@@ -75,7 +105,7 @@
 
     <ImageView
         android:id="@+id/song_fav"
-        android:layout_width="36dp"
+        android:layout_width="34dp"
         android:layout_height="36dp"
         android:padding="6dp"
         android:src="@drawable/ic_heart_outline"
@@ -84,9 +114,8 @@
 
     <ImageView
         android:id="@+id/song_play_next"
-        android:layout_width="36dp"
+        android:layout_width="34dp"
         android:layout_height="36dp"
-        android:layout_marginStart="4dp"
         android:padding="7dp"
         android:src="@drawable/ic_play_next"
         app:tint="@color/text_secondary"
@@ -95,11 +124,22 @@
 
     <ImageView
         android:id="@+id/song_more"
-        android:layout_width="32dp"
+        android:layout_width="30dp"
         android:layout_height="36dp"
         android:padding="6dp"
         android:src="@drawable/ic_more"
         app:tint="@color/text_secondary"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/more" />
+
+    <!-- 排序态的拖拽把手：长按整行拖动，把手只作视觉提示 -->
+    <ImageView
+        android:id="@+id/song_drag"
+        android:layout_width="30dp"
+        android:layout_height="36dp"
+        android:padding="6dp"
+        android:src="@drawable/ic_drag_handle"
+        app:tint="@color/text_secondary"
+        android:contentDescription="拖动排序"
+        android:visibility="gone" />
 </LinearLayout>

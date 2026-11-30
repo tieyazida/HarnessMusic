@@ -50,6 +50,7 @@
     <string name="loading">加载中…</string>
     <string name="load_failed">加载失败</string>
     <string name="no_result">没有找到相关歌曲</string>
+    <string name="no_data">暂无内容</string>
     <string name="source_label">音源</string>
 
     <!-- 通用 -->

@@ -458,6 +458,16 @@ public final class LibraryStore {
         return list == null ? new ArrayList<Song>() : new ArrayList<>(list);
     }
 
+    /** 整体覆盖歌单内的歌曲顺序（拖动排序后一次性落盘）。 */
+    public synchronized void setPlaylistSongs(String name, List<Song> songs) {
+        if (name == null || name.trim().isEmpty() || songs == null) {
+            return;
+        }
+        Map<String, List<Song>> map = readPlaylists();
+        map.put(name, new ArrayList<>(songs));
+        writePlaylists(map);
+    }
+
     public void addSongToPlaylist(String name, Song song) {
         if (name == null || song == null) {
             return;

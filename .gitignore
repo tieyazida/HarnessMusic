@@ -9,6 +9,9 @@
 .externalNativeBuild
 .cxx
 .gradle-cache/
+.gradle-home/
+.gpc/
+.probe_tmp
 
 # IDE
 /.idea/*

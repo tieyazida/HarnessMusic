@@ -33,18 +33,26 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         void onPlayNext(Song song);
     }
 
+    /** 多选数量变化回调：用于刷新「全选 / 已选 N 首」等界面状态。 */
+    public interface OnSelectionChanged {
+        void onSelectionChanged(int count);
+    }
+
     private final List<Song> data = new ArrayList<>();
     private final OnSongAction action;
     private final LibraryStore store;
     private final int redColor;
     private final int hintColor;
     private final int primaryColor;
+    private final int secondaryColor;
     private Song currentSong;
     private boolean coverLoadingEnabled = true;
     private boolean selectionMode = false;
+    private boolean sortMode = false;
     private final Set<Integer> selected = new HashSet<>();
     private String menuMode;
     private String playlistName;
+    private OnSelectionChanged selectionChanged;
 
     public void setMenuContext(String mode, String playlistName) {
         this.menuMode = mode;
@@ -57,6 +65,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         this.redColor = ContextCompat.getColor(context, R.color.netease_red);
         this.hintColor = ContextCompat.getColor(context, R.color.text_hint);
         this.primaryColor = ContextCompat.getColor(context, R.color.text_primary);
+        this.secondaryColor = ContextCompat.getColor(context, R.color.text_secondary);
     }
 
     /**
@@ -134,21 +143,84 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         return data;
     }
 
+    public void setOnSelectionChanged(OnSelectionChanged listener) {
+        this.selectionChanged = listener;
+    }
+
     public void setSelectionMode(boolean mode) {
         if (selectionMode == mode) {
             return;
         }
         selectionMode = mode;
         selected.clear();
+        if (mode) {
+            sortMode = false;
+        }
         notifyDataSetChanged();
+        if (selectionChanged != null) {
+            selectionChanged.onSelectionChanged(0);
+        }
     }
 
     public boolean isSelectionMode() {
         return selectionMode;
     }
 
+    /** 排序模式：显示右侧拖拽把手，隐藏行内的喜欢/下一首/更多按钮。 */
+    public void setSortMode(boolean mode) {
+        if (sortMode == mode) {
+            return;
+        }
+        sortMode = mode;
+        if (mode) {
+            selectionMode = false;
+            selected.clear();
+        }
+        notifyDataSetChanged();
+    }
+
+    public boolean isSortMode() {
+        return sortMode;
+    }
+
     public Set<Integer> getSelected() {
         return selected;
+    }
+
+    public int getSelectedCount() {
+        return selected.size();
+    }
+
+    public List<Song> getSelectedSongs() {
+        List<Song> out = new ArrayList<>();
+        for (int index : selected) {
+            if (index >= 0 && index < data.size()) {
+                out.add(data.get(index));
+            }
+        }
+        return out;
+    }
+
+    public void selectAll() {
+        selected.clear();
+        for (int i = 0; i < data.size(); i++) {
+            selected.add(i);
+        }
+        notifyDataSetChanged();
+        if (selectionChanged != null) {
+            selectionChanged.onSelectionChanged(selected.size());
+        }
+    }
+
+    public void clearSelection() {
+        if (selected.isEmpty()) {
+            return;
+        }
+        selected.clear();
+        notifyDataSetChanged();
+        if (selectionChanged != null) {
+            selectionChanged.onSelectionChanged(0);
+        }
     }
 
     public void toggleSelection(int position) {
@@ -158,6 +230,19 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             selected.add(position);
         }
         notifyItemChanged(position);
+        if (selectionChanged != null) {
+            selectionChanged.onSelectionChanged(selected.size());
+        }
+    }
+
+    /** 拖动排序：就地交换数据并通知两条目，避免整表重绑造成封面闪烁。 */
+    public void moveItem(int from, int to) {
+        if (from < 0 || to < 0 || from >= data.size() || to >= data.size() || from == to) {
+            return;
+        }
+        Song moved = data.remove(from);
+        data.add(to, moved);
+        notifyItemMoved(from, to);
     }
 
     @NonNull
@@ -173,6 +258,8 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             }
             if (selectionMode) {
                 toggleSelection(pos);
+            } else if (sortMode) {
+                // 排序态下点按不触发播放，避免拖动时误触。
             } else if (action != null) {
                 action.onPlay(data, pos);
             }
@@ -218,21 +305,41 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
     public void onBindViewHolder(@NonNull VH holder, int position) {
         Song song = data.get(position);
         boolean selectedNow = selectionMode && selected.contains(position);
-        int indexState = selectionMode ? (selectedNow ? 1 : 0) : -1;
-        if (holder.indexState != indexState) {
-            holder.indexState = indexState;
-            if (indexState < 0) {
-                holder.index.setVisibility(View.GONE);
-            } else {
-                holder.index.setVisibility(View.VISIBLE);
-                holder.index.setText(selectedNow ? "☑" : "☐");
-                holder.index.setTextColor(selectedNow ? redColor : hintColor);
+
+        // 多选勾选框
+        int checkState = selectionMode ? (selectedNow ? 1 : 0) : -1;
+        if (holder.checkState != checkState) {
+            holder.checkState = checkState;
+            holder.check.setVisibility(checkState < 0 ? View.GONE : View.VISIBLE);
+            if (checkState >= 0) {
+                holder.checkIcon.setImageResource(selectedNow
+                        ? R.drawable.ic_check_circle : R.drawable.ic_check_circle_outline);
+                holder.checkIcon.setColorFilter(selectedNow ? redColor : hintColor);
             }
         }
+
+        // 行内操作区：多选/排序态隐藏，把宽度让给标题
+        int actionState = (selectionMode || sortMode) ? 0 : 1;
+        if (holder.actionState != actionState) {
+            holder.actionState = actionState;
+            int vis = actionState == 1 ? View.VISIBLE : View.GONE;
+            holder.fav.setVisibility(vis);
+            holder.playNext.setVisibility(vis);
+            holder.more.setVisibility(vis);
+        }
+        int dragVis = sortMode ? View.VISIBLE : View.GONE;
+        if (holder.drag.getVisibility() != dragVis) {
+            holder.drag.setVisibility(dragVis);
+        }
+
         holder.name.setText(song.name);
         int nameColor = sameSong(song, currentSong) ? redColor : primaryColor;
         if (holder.name.getCurrentTextColor() != nameColor) {
             holder.name.setTextColor(nameColor);
+        }
+        int vipVis = song.vip ? View.VISIBLE : View.GONE;
+        if (holder.vip.getVisibility() != vipVis) {
+            holder.vip.setVisibility(vipVis);
         }
         holder.singer.setText(song.singer);
         if (coverLoadingEnabled) {
@@ -264,31 +371,37 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        final TextView index;
+        final View check;
+        final ImageView checkIcon;
         final com.google.android.material.imageview.ShapeableImageView cover;
         final TextView name;
+        final TextView vip;
         final TextView singer;
         final ImageView playNext;
         final ImageView fav;
         final ImageView more;
+        final ImageView drag;
         final TextView downloadMark;
-        /** 多选序号状态：-1 隐藏，0 未选，1 已选。 */
-        int indexState = -1;
+        /** 勾选框状态：-1 隐藏，0 未选，1 已选。 */
+        int checkState = -1;
+        /** 行内操作区状态：0 隐藏，1 显示。 */
+        int actionState = 1;
         boolean favBound;
         boolean favState;
         boolean downloadState;
 
         VH(@NonNull View itemView) {
             super(itemView);
-            index = itemView.findViewById(R.id.song_index);
-            // 列表默认不显示多选序号；先隐藏，避免复用条目时残留 24dp 空白。
-            index.setVisibility(View.GONE);
+            check = itemView.findViewById(R.id.song_check);
+            checkIcon = itemView.findViewById(R.id.song_check_icon);
             cover = itemView.findViewById(R.id.song_cover);
             name = itemView.findViewById(R.id.song_name);
+            vip = itemView.findViewById(R.id.song_vip);
             singer = itemView.findViewById(R.id.song_singer);
             playNext = itemView.findViewById(R.id.song_play_next);
             fav = itemView.findViewById(R.id.song_fav);
             more = itemView.findViewById(R.id.song_more);
+            drag = itemView.findViewById(R.id.song_drag);
             downloadMark = itemView.findViewById(R.id.song_download_mark);
         }
     }

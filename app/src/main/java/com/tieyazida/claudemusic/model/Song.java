@@ -26,6 +26,8 @@ public class Song {
     public String alts = "";
     /** 官方音源自报的文件体积（字节），0 表示未知。 */
     public long sizeBytes = 0;
+    /** 平台标记的付费/VIP 曲目（网易云 fee=1、QQ payplay=1 等），仅用于列表角标。 */
+    public boolean vip;
 
     public Song() {
     }
@@ -56,6 +58,7 @@ public class Song {
             o.put("ext", ext);
             o.put("alts", alts);
             o.put("sizeBytes", sizeBytes);
+            o.put("vip", vip);
         } catch (JSONException ignored) {
         }
         return o;
@@ -92,6 +95,7 @@ public class Song {
         s.ext = o.optString("ext", "");
         s.alts = o.optString("alts", "");
         s.sizeBytes = o.optLong("sizeBytes", 0);
+        s.vip = o.optBoolean("vip", false);
         return s;
     }
 }

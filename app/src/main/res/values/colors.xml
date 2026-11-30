@@ -7,6 +7,9 @@
     <color name="netease_red">#EC4141</color>
     <color name="netease_red_dark">#D33A31</color>
     <color name="netease_red_light">#FCE9E9</color>
+    <!-- VIP / 付费曲目标签 -->
+    <color name="vip_gold">#FFD36E</color>
+    <color name="bg_scrim">#33000000</color>
 
     <!-- 背景（深色） -->
     <color name="bg_light">#1E1E1E</color>

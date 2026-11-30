@@ -342,7 +342,10 @@ public final class MusicSourceEngine {
                 int duration = raw.optInt("interval", 0);
                 String pic = albumMid.isEmpty() ? ""
                         : "https://y.gtimg.cn/music/photo_new/T002R300x300M000" + albumMid + ".jpg";
-                list.add(new Song(mid, name, singer.toString(), album, duration, pic, "tx"));
+                Song txSong = new Song(mid, name, singer.toString(), album, duration, pic, "tx");
+                // QQ 音乐 payplay=1 表示付费（VIP/数字专辑）
+                txSong.vip = raw.optInt("payplay", 0) == 1;
+                list.add(txSong);
             }
         }
         return list;
@@ -2528,7 +2531,28 @@ public final class MusicSourceEngine {
         s.duration = durationSec;
         s.pic = pic;
         s.source = "wy";
+        s.vip = isNeteaseVip(raw);
         return s;
+    }
+
+    /** 网易云付费标记：fee=1 为 VIP 专享，fee=4 为付费专辑，其余按免费处理。 */
+    private static boolean isNeteaseVip(JSONObject raw) {
+        if (raw == null) {
+            return false;
+        }
+        int fee = raw.optInt("fee", -1);
+        if (fee == 1 || fee == 4) {
+            return true;
+        }
+        JSONObject privilege = raw.optJSONObject("privilege");
+        if (privilege != null) {
+            int pFee = privilege.optInt("fee", -1);
+            if (pFee == 1 || pFee == 4) {
+                return true;
+            }
+            // 已下架 / 无版权时 st 为负，这里不再当作 VIP。
+        }
+        return raw.optBoolean("vip", false);
     }
 
     /** 从多个候选字段提取封面 URL，并转 https。 */
@@ -2682,6 +2706,8 @@ public final class MusicSourceEngine {
         s.duration = parseDuration(raw);
         s.pic = pic == null ? "" : pic;
         s.source = "wy";
+        String fee = pickField(raw, "fee", "payplay", "vip", "isvip");
+        s.vip = "1".equals(fee) || "true".equalsIgnoreCase(fee == null ? "" : fee);
         return s;
     }
 
