@@ -53,9 +53,13 @@ public final class Updater {
      * 加速前缀：国内直连 github 经常超时，按顺序换源，全部失败再回落到原始地址。
      * 用法就是「前缀 + 原始 URL」。
      */
-    private static final String[] PROXIES = {
+    private static final String[] MIRRORS = {
+            "https://gh-proxy.org/",
+            "https://v6.gh-proxy.org/",
+            "https://v4.gh-proxy.org/",
+            "https://cdn.gh-proxy.org/",
+            "https://axisnow.gh-proxy.org/",
             "https://ghfast.top/",
-            "https://gh-proxy.com/",
     };
 
     private static boolean checking;
@@ -171,10 +175,10 @@ public final class Updater {
         }
     }
 
-    /** 拉取并解析最新 release：直连失败时依次走加速源。 */
+    /** 拉取并解析最新 release：先直连，失败再依次走加速源。 */
     private static ReleaseInfo requestLatest() throws Exception {
         Exception last = null;
-        for (String url : candidates(API_LATEST)) {
+        for (String url : candidates(API_LATEST, true)) {
             try {
                 return requestLatestOnce(url);
             } catch (Exception e) {
@@ -184,13 +188,24 @@ public final class Updater {
         throw last != null ? last : new IllegalStateException("no mirror");
     }
 
-    /** 原始地址 + 各个加速源，按「加速源优先、直连兜底」的顺序。 */
-    private static String[] candidates(String original) {
-        String[] out = new String[PROXIES.length + 1];
-        for (int i = 0; i < PROXIES.length; i++) {
-            out[i] = PROXIES[i] + original;
+    /**
+     * 拼出候选地址列表。
+     * directFirst=true 时先直连（查版本号用，直连最快且缓存友好），
+     * 否则加速源优先、直连兜底（下 APK 用，大文件直连最容易断）。
+     */
+    private static String[] candidates(String original, boolean directFirst) {
+        int n = MIRRORS.length;
+        String[] out = new String[n + 1];
+        int k = 0;
+        if (directFirst) {
+            out[k++] = original;
         }
-        out[PROXIES.length] = original;
+        for (String mirror : MIRRORS) {
+            out[k++] = mirror + original;
+        }
+        if (!directFirst) {
+            out[k] = original;
+        }
         return out;
     }
 
@@ -198,8 +213,8 @@ public final class Updater {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(apiUrl).openConnection();
-            conn.setConnectTimeout(2500);
-            conn.setReadTimeout(5000);
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(8000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
@@ -441,7 +456,7 @@ public final class Updater {
     private static void downloadWithFallback(String url, File target, Progress progress)
             throws Exception {
         Exception last = null;
-        for (String candidate : candidates(url)) {
+        for (String candidate : candidates(url, false)) {
             try {
                 download(candidate, target, progress);
                 return;
@@ -459,7 +474,7 @@ public final class Updater {
         try {
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(4000);
-            conn.setReadTimeout(15000);
+            conn.setReadTimeout(12000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
             int code = conn.getResponseCode();
