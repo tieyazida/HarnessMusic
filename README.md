@@ -91,8 +91,7 @@ app/src/main/java/com/tieyazida/claudemusic/
 | --- | --- | --- |
 | [v1.7](https://github.com/tieyazida/HarnessMusic/releases/download/v1.7/HarnessMusic-v1.7.apk) | 5.6 MB | Android 14 (API 34) 及以上 |
 
-> v1.7 使用项目当前 release 密钥签名。早期版本（v1.6 及以前）由另一把密钥签名，
-> 从旧版本升级到 v1.7 需要先卸载旧版本再安装（数据会丢失，请先在设置里备份歌单）。
+> APK 使用项目原始 release 密钥签名（证书 SHA-256 `64:A7:82:5F…0C:82`），可直接覆盖安装升级。
 
 ## 构建
 
