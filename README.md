@@ -83,6 +83,16 @@ app/src/main/java/com/tieyazida/claudemusic/
 └── adapter/                     # RecyclerView 适配器
 ```
 
+## 下载
+
+最新版 APK 见 [Releases](https://github.com/tieyazida/HarnessMusic/releases/latest)：
+
+| 版本 | 大小 | 要求 |
+| --- | --- | --- |
+| [v1.6](https://github.com/tieyazida/HarnessMusic/releases/download/v1.6/HarnessMusic-v1.6.apk) | 5.3 MB | Android 14 (API 34) 及以上 |
+
+> APK 使用项目 release 密钥签名，可直接覆盖安装升级。
+
 ## 构建
 
 ```bash
