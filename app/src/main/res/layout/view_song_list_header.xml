@@ -4,81 +4,100 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingBottom="6dp">
+    android:paddingBottom="10dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/header_cover"
-        android:layout_width="150dp"
-        android:layout_height="150dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/bg_cover_round"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_music_note"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.ClaudeMusic.Rounded" />
-
-    <TextView
-        android:id="@+id/header_title"
+    <!-- 封面 + 标题 + 作者/播放次数 -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="14dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:singleLine="true"
-        android:text="我喜欢的音乐"
-        android:textColor="@color/text_primary"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:id="@+id/header_creator_row"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="10dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/header_avatar"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:background="@color/bg_cover_circle"
+            android:id="@+id/header_cover"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:background="@drawable/bg_cover_round"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_mine"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.ClaudeMusic.Circle" />
+            android:src="@drawable/ic_music_note"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.ClaudeMusic.Rounded" />
 
-        <TextView
-            android:id="@+id/header_creator"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="tieyazida"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/header_play_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:text="0次播放"
-            android:textColor="@color/text_hint"
-            android:textSize="12sp" />
+            <TextView
+                android:id="@+id/header_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="我喜欢的音乐"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/header_creator_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/header_avatar"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:background="@color/bg_cover_circle"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_mine"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.ClaudeMusic.Circle" />
+
+                <TextView
+                    android:id="@+id/header_creator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="tieyazida"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="10dp"
+                    android:layout_marginHorizontal="8dp"
+                    android:background="@color/divider" />
+
+                <TextView
+                    android:id="@+id/header_play_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0次播放"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
+    <!-- 分享 / 评论 / 收藏 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="16dp"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/header_share"
             android:layout_width="0dp"
-            android:layout_height="32dp"
+            android:layout_height="34dp"
             android:layout_weight="1"
             android:background="@drawable/bg_capsule_outline"
             android:gravity="center"
@@ -102,9 +121,9 @@
         <LinearLayout
             android:id="@+id/header_comment"
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_weight="1"
+            android:layout_height="34dp"
             android:layout_marginStart="10dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_capsule_outline"
             android:gravity="center"
             android:orientation="horizontal">
@@ -127,9 +146,9 @@
         <LinearLayout
             android:id="@+id/header_favorite"
             android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_weight="1"
+            android:layout_height="34dp"
             android:layout_marginStart="10dp"
+            android:layout_weight="1"
             android:background="@drawable/bg_capsule_outline"
             android:gravity="center"
             android:orientation="horizontal">
@@ -152,6 +171,7 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- 播放全部 + 工具按钮 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -162,13 +182,13 @@
 
         <FrameLayout
             android:id="@+id/list_play_all"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_red_circle">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_play_filled"
                 app:tint="@color/white" />
@@ -177,8 +197,8 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
             android:orientation="vertical">
 
             <TextView
@@ -186,14 +206,14 @@
                 android:layout_height="wrap_content"
                 android:text="播放全部"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/header_song_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="3dp"
                 android:text="0首"
                 android:textColor="@color/text_hint"
                 android:textSize="11sp" />
@@ -201,31 +221,31 @@
 
         <ImageView
             android:id="@+id/header_filter"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="7dp"
             android:contentDescription="筛选"
+            android:padding="8dp"
             android:src="@drawable/ic_filter"
             app:tint="@color/text_secondary" />
 
         <ImageView
             android:id="@+id/header_download"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="7dp"
             android:contentDescription="下载"
+            android:padding="8dp"
             android:src="@drawable/ic_download"
             app:tint="@color/text_secondary" />
 
         <ImageView
             android:id="@+id/header_sort"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="7dp"
             android:contentDescription="排序"
+            android:padding="8dp"
             android:src="@drawable/ic_sort"
             app:tint="@color/text_secondary" />
     </LinearLayout>

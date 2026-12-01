@@ -95,7 +95,7 @@ public class SongListActivity extends AppCompatActivity {
     private SongAdapter adapter;
     private RecyclerView recycler;
     private View headerView;
-    private LinearLayout topBarNormal;
+    private FrameLayout topBarNormal;
     private LinearLayout topBarSelect;
     private LinearLayout searchBar;
     private LinearLayout selectionBar;
@@ -209,6 +209,7 @@ public class SongListActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.list_search_toggle).setOnClickListener(v -> toggleSearchBar());
+        findViewById(R.id.list_multi).setOnClickListener(v -> enterSelection());
         findViewById(R.id.list_more).setOnClickListener(v -> showMoreMenu());
 
         recycler = findViewById(R.id.list_recycler);
@@ -454,7 +455,7 @@ public class SongListActivity extends AppCompatActivity {
             background.setId(R.id.header_wallpaper);
             background.setScaleType(ImageView.ScaleType.CENTER_CROP);
             ((ViewGroup) headerView).addView(background, 0,
-                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220)));
+                    new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
         }
         background.setVisibility(View.VISIBLE);
         ImageLoader.load(background, uri, R.drawable.bg_cover_round);
@@ -775,6 +776,12 @@ public class SongListActivity extends AppCompatActivity {
                 v -> {
                     dialog.dismiss();
                     startActivity(intent(this, TYPE_HISTORY));
+                }));
+
+        container.addView(menuRow(R.drawable.ic_check_circle_outline, "多选歌曲", null, false, false, null,
+                v -> {
+                    dialog.dismiss();
+                    enterSelection();
                 }));
 
         container.addView(menuRow(R.drawable.ic_sort, "更改歌曲排序", null, false, false, null,

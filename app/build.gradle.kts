@@ -20,8 +20,8 @@ android {
         applicationId = "com.tieyazida.claudemusic"
         minSdk = 34
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.7"
+        versionCode = 3
+        versionName = "1.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

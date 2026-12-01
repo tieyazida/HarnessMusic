@@ -12,56 +12,77 @@
         android:layout_height="56dp"
         android:paddingHorizontal="8dp">
 
-        <LinearLayout
+        <!-- 常态顶栏：标题绝对居中，左右按钮绝对定位（网易云版式） -->
+        <FrameLayout
             android:id="@+id/list_topbar_normal"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="match_parent">
 
-            <ImageView
-                android:id="@+id/list_back"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/back"
-                android:padding="9dp"
-                android:src="@drawable/ic_back"
-                app:tint="@color/text_primary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/list_back"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/back"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_back"
+                    app:tint="@color/text_primary" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageView
+                    android:id="@+id/list_search_toggle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/text_primary" />
+
+                <ImageView
+                    android:id="@+id/list_multi"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="多选"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_check_circle_outline"
+                    app:tint="@color/text_primary" />
+
+                <ImageView
+                    android:id="@+id/list_more"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/more"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_more"
+                    app:tint="@color/text_primary" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/list_title"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
+                android:layout_gravity="center"
                 android:ellipsize="end"
+                android:maxWidth="190dp"
                 android:singleLine="true"
                 android:text="@string/tab_mine"
                 android:textColor="@color/text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
-
-            <ImageView
-                android:id="@+id/list_search_toggle"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/search"
-                android:padding="10dp"
-                android:src="@drawable/ic_search"
-                app:tint="@color/text_primary" />
-
-            <ImageView
-                android:id="@+id/list_more"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/more"
-                android:padding="10dp"
-                android:src="@drawable/ic_more"
-                app:tint="@color/text_primary" />
-        </LinearLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/list_topbar_select"

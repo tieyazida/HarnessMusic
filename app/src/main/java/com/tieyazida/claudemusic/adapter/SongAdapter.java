@@ -341,6 +341,30 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         if (holder.vip.getVisibility() != vipVis) {
             holder.vip.setVisibility(vipVis);
         }
+        // 音质标签：无损 -> SQ，320k -> HQ，其余不显示。
+        String ext = song.ext == null ? "" : song.ext.toLowerCase(java.util.Locale.ROOT);
+        String qualityText;
+        if (ext.contains("flac") || ext.contains("sq") || ext.contains("ape")
+                || ext.contains("wav") || ext.contains("dsd")) {
+            qualityText = "SQ";
+        } else if (ext.contains("320")) {
+            qualityText = "HQ";
+        } else {
+            qualityText = "";
+        }
+        if (qualityText.isEmpty()) {
+            if (holder.quality.getVisibility() != View.GONE) {
+                holder.quality.setVisibility(View.GONE);
+            }
+        } else {
+            if (!qualityText.equals(holder.qualityText)) {
+                holder.qualityText = qualityText;
+                holder.quality.setText(qualityText);
+            }
+            if (holder.quality.getVisibility() != View.VISIBLE) {
+                holder.quality.setVisibility(View.VISIBLE);
+            }
+        }
         holder.singer.setText(song.singer);
         if (coverLoadingEnabled) {
             ImageLoader.load(holder.cover, song.pic, R.drawable.ic_music_note);
@@ -376,6 +400,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         final com.google.android.material.imageview.ShapeableImageView cover;
         final TextView name;
         final TextView vip;
+        final TextView quality;
         final TextView singer;
         final ImageView playNext;
         final ImageView fav;
@@ -389,6 +414,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         boolean favBound;
         boolean favState;
         boolean downloadState;
+        String qualityText = "";
 
         VH(@NonNull View itemView) {
             super(itemView);
@@ -397,6 +423,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             cover = itemView.findViewById(R.id.song_cover);
             name = itemView.findViewById(R.id.song_name);
             vip = itemView.findViewById(R.id.song_vip);
+            quality = itemView.findViewById(R.id.song_quality);
             singer = itemView.findViewById(R.id.song_singer);
             playNext = itemView.findViewById(R.id.song_play_next);
             fav = itemView.findViewById(R.id.song_fav);
