@@ -298,6 +298,13 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             }
             SongMenuSheet.show(holder.itemView.getContext(), data.get(pos), menuMode, playlistName);
         });
+        holder.menuLines.setOnClickListener(x -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos < 0 || pos >= data.size()) {
+                return;
+            }
+            SongMenuSheet.show(holder.itemView.getContext(), data.get(pos), menuMode, playlistName);
+        });
         return holder;
     }
 
@@ -306,26 +313,30 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         Song song = data.get(position);
         boolean selectedNow = selectionMode && selected.contains(position);
 
-        // 多选勾选框
+        // 多选勾选框：空心圆描边 / 选中时换成蓝底白勾
         int checkState = selectionMode ? (selectedNow ? 1 : 0) : -1;
         if (holder.checkState != checkState) {
             holder.checkState = checkState;
             holder.check.setVisibility(checkState < 0 ? View.GONE : View.VISIBLE);
-            if (checkState >= 0) {
-                holder.checkIcon.setImageResource(selectedNow
-                        ? R.drawable.ic_check_circle : R.drawable.ic_check_circle_outline);
-                holder.checkIcon.setColorFilter(selectedNow ? redColor : hintColor);
-            }
+            holder.checkIcon.setBackgroundResource(selectedNow
+                    ? R.drawable.ic_check_circle_blue : R.drawable.bg_check_circle);
+            holder.checkIcon.setImageDrawable(null);
+        }
+        // 选中行在 VIP 标签前多一个小蓝勾
+        int markVis = selectedNow ? View.VISIBLE : View.GONE;
+        if (holder.checkedMark.getVisibility() != markVis) {
+            holder.checkedMark.setVisibility(markVis);
         }
 
-        // 行内操作区：多选/排序态隐藏，把宽度让给标题
-        int actionState = (selectionMode || sortMode) ? 0 : 1;
+        // 行内操作区：多选态换成三横线菜单，排序态全部隐藏
+        int actionState = sortMode ? 0 : (selectionMode ? 2 : 1);
         if (holder.actionState != actionState) {
             holder.actionState = actionState;
-            int vis = actionState == 1 ? View.VISIBLE : View.GONE;
-            holder.fav.setVisibility(vis);
-            holder.playNext.setVisibility(vis);
-            holder.more.setVisibility(vis);
+            int normalVis = actionState == 1 ? View.VISIBLE : View.GONE;
+            holder.fav.setVisibility(normalVis);
+            holder.playNext.setVisibility(normalVis);
+            holder.more.setVisibility(normalVis);
+            holder.menuLines.setVisibility(actionState == 2 ? View.VISIBLE : View.GONE);
         }
         int dragVis = sortMode ? View.VISIBLE : View.GONE;
         if (holder.drag.getVisibility() != dragVis) {
@@ -406,6 +417,8 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         final ImageView fav;
         final ImageView more;
         final ImageView drag;
+        final ImageView menuLines;
+        final ImageView checkedMark;
         final TextView downloadMark;
         /** 勾选框状态：-1 隐藏，0 未选，1 已选。 */
         int checkState = -1;
@@ -429,6 +442,8 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             fav = itemView.findViewById(R.id.song_fav);
             more = itemView.findViewById(R.id.song_more);
             drag = itemView.findViewById(R.id.song_drag);
+            menuLines = itemView.findViewById(R.id.song_menu_lines);
+            checkedMark = itemView.findViewById(R.id.song_checked_mark);
             downloadMark = itemView.findViewById(R.id.song_download_mark);
         }
     }

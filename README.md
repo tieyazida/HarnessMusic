@@ -89,7 +89,7 @@ app/src/main/java/com/tieyazida/claudemusic/
 
 | 版本 | 大小 | 要求 |
 | --- | --- | --- |
-| [v1.9](https://github.com/tieyazida/HarnessMusic/releases/download/v1.9/HarnessMusic-v1.9.apk) | 5.6 MB | Android 14 (API 34) 及以上 |
+| [v2.0](https://github.com/tieyazida/HarnessMusic/releases/download/v2.0/HarnessMusic-v2.0.apk) | 5.6 MB | Android 14 (API 34) 及以上 |
 
 > APK 使用项目原始 release 密钥签名（证书 SHA-256 `64:A7:82:5F…0C:82`），可直接覆盖安装升级。
 

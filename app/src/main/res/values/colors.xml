@@ -27,6 +27,9 @@
     <!-- 封面占位底色 -->
     <color name="bg_cover_circle">#333333</color>
 
+    <!-- 多选态圆形勾选框描边 -->
+    <color name="check_outline">#B3FFFFFF</color>
+
     <!-- 播放器状态栏 -->
     <color name="bg_player_status">#1E1E1E</color>
 </resources>

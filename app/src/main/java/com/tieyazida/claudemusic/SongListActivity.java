@@ -103,6 +103,8 @@ public class SongListActivity extends AppCompatActivity {
     private TextView empty;
     private View playAll;
     private TextView selectAll;
+    private View selectAllCircle;
+    private ImageView selectAllIcon;
     private TextView selectCount;
     private TextView done;
     private TextView titleView;
@@ -176,6 +178,8 @@ public class SongListActivity extends AppCompatActivity {
         searchBar = findViewById(R.id.list_search_bar);
         selectionBar = findViewById(R.id.list_selection_bar);
         selectAll = findViewById(R.id.list_select_all);
+        selectAllCircle = findViewById(R.id.list_select_all_circle);
+        selectAllIcon = findViewById(R.id.list_select_all_icon);
         selectCount = findViewById(R.id.list_select_count);
         done = findViewById(R.id.list_done);
         searchInput = findViewById(R.id.list_search);
@@ -579,9 +583,10 @@ public class SongListActivity extends AppCompatActivity {
             exitSelection();
         }
         adapter.setSortMode(true);
-        topBarNormal.setVisibility(View.GONE);
         topBarSelect.setVisibility(View.VISIBLE);
         selectAll.setVisibility(View.GONE);
+        selectAllCircle.setVisibility(View.GONE);
+        selectAllIcon.setVisibility(View.GONE);
         selectCount.setText("拖动歌曲右侧把手调整顺序");
         selectionBar.setVisibility(View.GONE);
         hideKeyboard();
@@ -590,9 +595,9 @@ public class SongListActivity extends AppCompatActivity {
 
     private void exitSortMode() {
         adapter.setSortMode(false);
-        topBarNormal.setVisibility(View.VISIBLE);
         topBarSelect.setVisibility(View.GONE);
         selectAll.setVisibility(View.VISIBLE);
+        selectAllCircle.setVisibility(View.VISIBLE);
         selectCount.setText("");
         persistOrder();
         renderList();
@@ -602,8 +607,11 @@ public class SongListActivity extends AppCompatActivity {
         if (adapter == null || adapter.isSortMode()) {
             return;
         }
+        int total = adapter.getItemCount();
+        boolean all = total > 0 && count == total;
         selectCount.setText(count == 0 ? "" : "已选 " + count + " 首");
-        selectAll.setText(count == adapter.getItemCount() ? "取消全选" : "全选");
+        selectAllCircle.setVisibility(all ? View.GONE : View.VISIBLE);
+        selectAllIcon.setVisibility(all ? View.VISIBLE : View.GONE);
     }
 
     private void batchPlayNext() {
@@ -1352,11 +1360,13 @@ public class SongListActivity extends AppCompatActivity {
 
     private void enterSelection() {
         adapter.setSelectionMode(true);
-        topBarNormal.setVisibility(View.GONE);
         topBarSelect.setVisibility(View.VISIBLE);
         selectAll.setVisibility(View.VISIBLE);
+        selectAllCircle.setVisibility(View.VISIBLE);
+        selectAllIcon.setVisibility(View.GONE);
         selectCount.setText("");
         selectionBar.setVisibility(View.VISIBLE);
+        findViewById(R.id.list_multi).setVisibility(View.GONE);
         boolean removable = TYPE_PLAYLIST.equals(type) || TYPE_DOWNLOAD.equals(type) || isFavorite;
         findViewById(R.id.list_batch_remove).setVisibility(removable ? View.VISIBLE : View.GONE);
     }
@@ -1366,9 +1376,9 @@ public class SongListActivity extends AppCompatActivity {
             return;
         }
         adapter.setSelectionMode(false);
-        topBarNormal.setVisibility(View.VISIBLE);
         topBarSelect.setVisibility(View.GONE);
         selectionBar.setVisibility(View.GONE);
+        findViewById(R.id.list_multi).setVisibility(View.VISIBLE);
         selectCount.setText("");
     }
 
