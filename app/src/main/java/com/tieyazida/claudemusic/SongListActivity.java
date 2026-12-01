@@ -516,8 +516,10 @@ public class SongListActivity extends AppCompatActivity {
             @Override
             public int getMovementFlags(@NonNull RecyclerView rv,
                                         @NonNull RecyclerView.ViewHolder holder) {
-                // 头部占 0，歌曲从 1 开始；ConcatAdapter 下 holder 的位置已是整体下标。
-                if (!adapter.isEditMode() || holder.getBindingAdapterPosition() < HEADER_COUNT) {
+                // ConcatAdapter 下 getBindingAdapterPosition() 是「在 SongAdapter 内」的下标（0 起），
+                // 只有 getAbsoluteAdapterPosition() 才是含头部的整体下标；用错会让第 1 行拿到 0 而被判成头部。
+                int abs = holder.getAbsoluteAdapterPosition();
+                if (!adapter.isEditMode() || abs < HEADER_COUNT) {
                     return makeMovementFlags(0, 0);
                 }
                 return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
@@ -538,8 +540,8 @@ public class SongListActivity extends AppCompatActivity {
             @Override
             public boolean onMove(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder from,
                                   @NonNull RecyclerView.ViewHolder to) {
-                int fromPos = from.getBindingAdapterPosition() - HEADER_COUNT;
-                int toPos = to.getBindingAdapterPosition() - HEADER_COUNT;
+                int fromPos = from.getAbsoluteAdapterPosition() - HEADER_COUNT;
+                int toPos = to.getAbsoluteAdapterPosition() - HEADER_COUNT;
                 if (fromPos < 0 || toPos < 0) {
                     return false;
                 }

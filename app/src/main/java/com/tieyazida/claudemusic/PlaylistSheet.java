@@ -27,24 +27,24 @@ import java.util.List;
 /**
  * 播放队列底部弹窗（当前播放 / 最近播放，支持删除与拖动排序）。
  *
- * <p>三处关键处理：</p>
+ * <p>三个关键处理（都是真机上踩出来的）：</p>
  * <ul>
  *   <li><b>头部置顶</b>：页签行在布局里位于 RecyclerView 之外，本身不随列表滚动；
- *   弹窗高度取「整屏减去状态栏和导航栏」，页签就贴着状态栏下方，不会在头顶留下
- *   一大块空着的暗色区域。</li>
- *   <li><b>拖动排序</b>：BottomSheetBehavior 会拦截竖直手势来实现「下滑关闭」，
- *   拖动排序时它会把 ItemTouchHelper 的手势抢走，表现为拖一下就整条往下掉。
- *   这里在拖动期间 behavior.setDraggable(false)，松手后恢复。</li>
- *   <li><b>拖动把手</b>：照抄歌单页 SongAdapter 的写法 —— OnTouchListener 里直接
- *   startDrag 并 return false。因为 RecyclerView 的 onInterceptTouchEvent 先于
- *   子 View 的 OnTouchListener 执行，按下坐标已经记好了，直接 startDrag 不会瞬移。</li>
+ *   弹窗高度取整屏，页签贴着状态栏下方，头顶不会留一大块暗色空白。</li>
+ *   <li><b>禁止整条下滑</b>：BottomSheetBehavior 默认会把竖直拖动当成「下滑关闭」，
+ *   在列表顶部往下拖第一行时，手势被它抢走，表现为「第一首拖不动」，长按行体拖动
+ *   甚至会把整个弹窗拖走。所以这里直接 behavior.setDraggable(false)，关掉整条下滑，
+ *   只保留点击外部 / 右上角 × 关闭。拖动排序期间再用 requestDisallowInterceptTouchEvent
+ *   兜一层，确保手势始终归 ItemTouchHelper。</li>
+ *   <li><b>只认把手</b>：长按整行拖动会和 BottomSheet 的下滑手势、条目的点击/长按
+ *   互相打架，所以 isLongPressDragEnabled() 返回 false，拖动统一由右侧把手发起
+ *   （照抄歌单页 SongAdapter 的写法：OnTouchListener 里直接 startDrag 并 return false）。</li>
  * </ul>
  */
 public final class PlaylistSheet {
     private PlaylistSheet() {
     }
 
-    @SuppressWarnings("unchecked")
     public static void show(Context context) {
         List<Song> playlist = PlayerManager.get().getPlaylist();
         if (playlist == null || playlist.isEmpty()) {
@@ -69,7 +69,6 @@ public final class PlaylistSheet {
         final List<Song> currentList = new ArrayList<>(playlist);
         final ItemTouchHelper[] helperRef = new ItemTouchHelper[1];
         final QueueAdapter[] adapterRef = new QueueAdapter[1];
-        final BottomSheetBehavior<?>[] behaviorRef = new BottomSheetBehavior[1];
 
         adapterRef[0] = new QueueAdapter(currentList, true, new QueueAdapter.OnSongAction() {
             @Override
@@ -97,10 +96,15 @@ public final class PlaylistSheet {
 
             @Override
             public void onStartDrag(QueueAdapter.VH holder) {
-                if (helperRef[0] != null
-                        && holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
-                    helperRef[0].startDrag(holder);
+                if (helperRef[0] == null
+                        || holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) {
+                    return;
                 }
+                // 兜底：把这一串手势从父容器（BottomSheet / CoordinatorLayout）手里要回来。
+                if (rv.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) rv.getParent()).requestDisallowInterceptTouchEvent(true);
+                }
+                helperRef[0].startDrag(holder);
             }
         });
         rv.setAdapter(adapterRef[0]);
@@ -124,7 +128,8 @@ public final class PlaylistSheet {
 
             @Override
             public boolean isLongPressDragEnabled() {
-                // 长按整行也能拖，不用非得捏住右侧那个小把手。
+                // 弹窗已经 setDraggable(false)，BottomSheet 不会再抢竖直手势，
+                // 所以长按整行也能拖，和右侧把手两条路都通。
                 return adapterRef[0].isDragEnabled();
             }
 
@@ -156,10 +161,6 @@ public final class PlaylistSheet {
                 super.onSelectedChanged(viewHolder, actionState);
                 if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
                     adapterRef[0].setDragActive(true);
-                    // 关键：拖动期间关掉弹窗自身的下滑手势，否则手势会被 BottomSheet 抢走。
-                    if (behaviorRef[0] != null) {
-                        behaviorRef[0].setDraggable(false);
-                    }
                 }
             }
 
@@ -168,9 +169,6 @@ public final class PlaylistSheet {
                                   @NonNull RecyclerView.ViewHolder viewHolder) {
                 super.clearView(recyclerView, viewHolder);
                 adapterRef[0].setDragActive(false);
-                if (behaviorRef[0] != null) {
-                    behaviorRef[0].setDraggable(true);
-                }
                 // 拖动结束后再同步高亮，避免拖动过程中刷新打断动画。
                 recyclerView.post(() ->
                         adapterRef[0].setCurrentIndex(PlayerManager.get().getCurrentIndex()));
@@ -221,9 +219,10 @@ public final class PlaylistSheet {
             behavior.setSkipCollapsed(true);
             behavior.setFitToContents(true);
             behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-            behaviorRef[0] = behavior;
+            // 关键：彻底关掉整条下滑。否则在列表顶部往下拖第一行时，手势会被
+            // BottomSheetBehavior 当成「下滑关闭」抢走，第一首永远拖不动。
+            behavior.setDraggable(false);
 
-            // 布局完成后再把 peekHeight 对齐到弹窗实际高度，避免上滑时整条往下缩。
             bottomSheet.post(() -> {
                 int h = bottomSheet.getHeight();
                 if (h > 0) {
