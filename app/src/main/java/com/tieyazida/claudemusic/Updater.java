@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -47,28 +46,27 @@ public final class Updater {
     /** 最新 release 接口；仓库公开，无需鉴权。 */
     private static final String API_LATEST =
             "https://api.github.com/repos/tieyazida/HarnessMusic/releases/latest";
-    private static final String PREFS = "updater";
-    private static final String KEY_LAST_CHECK = "last_check";
-    /** 启动检查的最小间隔，避免每次切回前台都发请求。 */
-    private static final long LAUNCH_INTERVAL_MS = 6L * 60L * 60L * 1000L;
+    /**
+     * 加速前缀：国内直连 github 经常超时，按顺序换源，全部失败再回落到原始地址。
+     * 用法就是「前缀 + 原始 URL」。
+     */
+    private static final String[] PROXIES = {
+            "https://gh-proxy.com/",
+            "https://ghproxy.net/",
+            "https://ghfast.top/",
+            "https://github.moeyy.xyz/",
+    };
 
     private static boolean checking;
 
     private Updater() {
     }
 
-    /** 启动时检查：带节流，失败静默。 */
+    /** 启动时检查：每次进入软件都查一次，失败静默，不打扰使用。 */
     public static void checkOnLaunch(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
         }
-        final SharedPreferences prefs =
-                activity.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long last = prefs.getLong(KEY_LAST_CHECK, 0L);
-        if (System.currentTimeMillis() - last < LAUNCH_INTERVAL_MS) {
-            return;
-        }
-        prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply();
         fetch(activity, true);
     }
 
@@ -172,13 +170,35 @@ public final class Updater {
         }
     }
 
-    /** 拉取并解析最新 release。 */
+    /** 拉取并解析最新 release：直连失败时依次走加速源。 */
     private static ReleaseInfo requestLatest() throws Exception {
+        Exception last = null;
+        for (String url : candidates(API_LATEST)) {
+            try {
+                return requestLatestOnce(url);
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new IllegalStateException("no mirror");
+    }
+
+    /** 原始地址 + 各个加速源，按「加速源优先、直连兜底」的顺序。 */
+    private static String[] candidates(String original) {
+        String[] out = new String[PROXIES.length + 1];
+        for (int i = 0; i < PROXIES.length; i++) {
+            out[i] = PROXIES[i] + original;
+        }
+        out[PROXIES.length] = original;
+        return out;
+    }
+
+    private static ReleaseInfo requestLatestOnce(String apiUrl) throws Exception {
         HttpURLConnection conn = null;
         try {
-            conn = (HttpURLConnection) new URL(API_LATEST).openConnection();
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(15000);
+            conn = (HttpURLConnection) new URL(apiUrl).openConnection();
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(12000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
@@ -371,7 +391,7 @@ public final class Updater {
         TaskRunner.run(() -> {
             Exception error = null;
             try {
-                download(info.apkUrl, apk, percent -> TaskRunner.runOnMain(() -> {
+                downloadWithFallback(info.apkUrl, apk, percent -> TaskRunner.runOnMain(() -> {
                     if (progressDialog.isShowing()) {
                         bar.setProgress(percent);
                         label.setText(activity.getString(R.string.update_downloading, percent));
@@ -402,13 +422,29 @@ public final class Updater {
         void onProgress(int percent);
     }
 
+    /** 依次尝试加速源，全部失败再直连原始地址。 */
+    private static void downloadWithFallback(String url, File target, Progress progress)
+            throws Exception {
+        Exception last = null;
+        for (String candidate : candidates(url)) {
+            try {
+                download(candidate, target, progress);
+                return;
+            } catch (Exception e) {
+                last = e;
+                progress.onProgress(0);
+            }
+        }
+        throw last != null ? last : new IllegalStateException("no mirror");
+    }
+
     /** 手动跟随跳转下载（GitHub 会 302 到 objects.githubusercontent.com）。 */
     private static void download(String url, File target, Progress progress) throws Exception {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(20000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
             int code = conn.getResponseCode();
@@ -434,6 +470,10 @@ public final class Updater {
                     }
                 }
                 out.flush();
+                // 代理返回错误页时长度会对不上，视为这次源失败，换下一个。
+                if (total > 0 && done != total) {
+                    throw new IllegalStateException("truncated " + done + "/" + total);
+                }
             }
         } finally {
             if (conn != null) {

@@ -50,16 +50,6 @@
                     app:tint="@color/text_primary" />
 
                 <ImageView
-                    android:id="@+id/list_multi"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="多选"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_check_circle_outline"
-                    app:tint="@color/text_primary" />
-
-                <ImageView
                     android:id="@+id/list_more"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
@@ -97,37 +87,48 @@
         android:paddingEnd="14dp"
         android:visibility="gone">
 
-        <FrameLayout
-            android:layout_width="40dp"
-            android:layout_height="40dp">
-
-            <View
-                android:id="@+id/list_select_all_circle"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_check_circle" />
-
-            <ImageView
-                android:id="@+id/list_select_all_icon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_check_circle_blue"
-                android:visibility="gone" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/list_select_all"
+        <!-- 整块可点：圆圈和「全选」文字一起响应 -->
+        <LinearLayout
+            android:id="@+id/list_select_all_group"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
             android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingHorizontal="4dp"
-            android:text="全选"
-            android:textColor="@color/text_primary"
-            android:textSize="17sp" />
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp">
+
+                <View
+                    android:id="@+id/list_select_all_circle"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_check_circle" />
+
+                <ImageView
+                    android:id="@+id/list_select_all_icon"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_check_circle_blue"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/list_select_all"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="4dp"
+                android:text="全选"
+                android:textColor="@color/text_primary"
+                android:textSize="17sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/list_select_count"
@@ -144,6 +145,9 @@
             android:id="@+id/list_done"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="4dp"
             android:text="完成"

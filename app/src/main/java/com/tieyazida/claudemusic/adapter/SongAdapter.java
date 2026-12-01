@@ -38,6 +38,16 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         void onSelectionChanged(int count);
     }
 
+    /** 长按条目：进入「多选 + 排序」编辑态。 */
+    public interface OnItemLongPress {
+        void onLongPress();
+    }
+
+    /** 按住右侧把手开始拖动。 */
+    public interface OnDragStart {
+        void onDragStart(RecyclerView.ViewHolder holder);
+    }
+
     private final List<Song> data = new ArrayList<>();
     private final OnSongAction action;
     private final LibraryStore store;
@@ -53,6 +63,21 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
     private String menuMode;
     private String playlistName;
     private OnSelectionChanged selectionChanged;
+    private OnItemLongPress longPress;
+    private OnDragStart dragStart;
+
+    public void setOnItemLongPress(OnItemLongPress listener) {
+        this.longPress = listener;
+    }
+
+    public void setOnDragStart(OnDragStart listener) {
+        this.dragStart = listener;
+    }
+
+    /** 是否处于「多选 / 排序」这类行内编辑态。 */
+    public boolean isEditMode() {
+        return selectionMode || sortMode;
+    }
 
     public void setMenuContext(String mode, String playlistName) {
         this.menuMode = mode;
@@ -153,9 +178,20 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         }
         selectionMode = mode;
         selected.clear();
-        if (mode) {
-            sortMode = false;
+        notifyDataSetChanged();
+        if (selectionChanged != null) {
+            selectionChanged.onSelectionChanged(0);
         }
+    }
+
+    /** 编辑态：勾选框与拖拽把手同时出现，多选和排序一起用。 */
+    public void setEditMode(boolean mode) {
+        if (selectionMode == mode && sortMode == mode) {
+            return;
+        }
+        selectionMode = mode;
+        sortMode = mode;
+        selected.clear();
         notifyDataSetChanged();
         if (selectionChanged != null) {
             selectionChanged.onSelectionChanged(0);
@@ -173,7 +209,6 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
         }
         sortMode = mode;
         if (mode) {
-            selectionMode = false;
             selected.clear();
         }
         notifyDataSetChanged();
@@ -264,6 +299,23 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
                 action.onPlay(data, pos);
             }
         });
+        holder.itemView.setOnLongClickListener(x -> {
+            if (selectionMode || sortMode) {
+                return false;
+            }
+            if (longPress != null) {
+                longPress.onLongPress();
+                return true;
+            }
+            return false;
+        });
+        holder.drag.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && dragStart != null) {
+                dragStart.onDragStart(holder);
+                return true;
+            }
+            return false;
+        });
         holder.fav.setOnClickListener(x -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos < 0 || pos >= data.size()) {
@@ -338,7 +390,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             holder.more.setVisibility(normalVis);
             holder.menuLines.setVisibility(actionState == 2 ? View.VISIBLE : View.GONE);
         }
-        int dragVis = sortMode ? View.VISIBLE : View.GONE;
+        int dragVis = isEditMode() ? View.VISIBLE : View.GONE;
         if (holder.drag.getVisibility() != dragVis) {
             holder.drag.setVisibility(dragVis);
         }

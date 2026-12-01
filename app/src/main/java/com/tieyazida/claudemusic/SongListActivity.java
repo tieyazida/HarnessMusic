@@ -204,16 +204,14 @@ public class SongListActivity extends AppCompatActivity {
         emptyHint = emptyText.getText().toString();
 
         findViewById(R.id.list_back).setOnClickListener(v -> {
-            if (adapter != null && adapter.isSelectionMode()) {
-                exitSelection();
-            } else if (adapter != null && adapter.isSortMode()) {
-                exitSortMode();
+            if (adapter != null && adapter.isEditMode()) {
+                exitEditMode();
+                renderList();
             } else {
                 finish();
             }
         });
         findViewById(R.id.list_search_toggle).setOnClickListener(v -> toggleSearchBar());
-        findViewById(R.id.list_multi).setOnClickListener(v -> enterSelection());
         findViewById(R.id.list_more).setOnClickListener(v -> showMoreMenu());
 
         recycler = findViewById(R.id.list_recycler);
@@ -292,23 +290,19 @@ public class SongListActivity extends AppCompatActivity {
         });
         searchClear.setOnClickListener(v -> searchInput.setText(""));
 
-        selectAll.setOnClickListener(v -> {
-            if (adapter.isSortMode()) {
+        // 圆圈和文字整块可点：已全选则取消，否则全选。
+        findViewById(R.id.list_select_all_group).setOnClickListener(v -> {
+            if (adapter == null || !adapter.isSelectionMode()) {
                 return;
             }
-            if (adapter.getSelectedCount() == adapter.getItemCount()) {
+            int total = adapter.getItemCount();
+            if (total > 0 && adapter.getSelectedCount() == total) {
                 adapter.clearSelection();
             } else {
                 adapter.selectAll();
             }
         });
-        done.setOnClickListener(v -> {
-            if (adapter.isSortMode()) {
-                exitSortMode();
-            } else {
-                exitSelection();
-            }
-        });
+        done.setOnClickListener(v -> exitEditMode());
 
         findViewById(R.id.list_batch_play_next).setOnClickListener(v -> batchPlayNext());
         findViewById(R.id.list_batch_favorite).setOnClickListener(v -> batchAddToPlaylist());
@@ -522,7 +516,8 @@ public class SongListActivity extends AppCompatActivity {
             @Override
             public int getMovementFlags(@NonNull RecyclerView rv,
                                         @NonNull RecyclerView.ViewHolder holder) {
-                if (!adapter.isSortMode() || holder.getBindingAdapterPosition() <= 0) {
+                // 头部占 0，歌曲从 1 开始；ConcatAdapter 下 holder 的位置已是整体下标。
+                if (!adapter.isEditMode() || holder.getBindingAdapterPosition() < HEADER_COUNT) {
                     return makeMovementFlags(0, 0);
                 }
                 return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
@@ -530,7 +525,8 @@ public class SongListActivity extends AppCompatActivity {
 
             @Override
             public boolean isLongPressDragEnabled() {
-                return adapter.isSortMode();
+                // 长按用于进入编辑态，拖动统一由右侧把手发起，避免两种手势打架。
+                return false;
             }
 
             @Override
@@ -562,6 +558,9 @@ public class SongListActivity extends AppCompatActivity {
         };
         touchHelper = new ItemTouchHelper(callback);
         touchHelper.attachToRecyclerView(recycler);
+        // 长按整行进入编辑态；按住右侧把手直接开始拖动。
+        adapter.setOnItemLongPress(this::enterEditMode);
+        adapter.setOnDragStart(holder -> touchHelper.startDrag(holder));
     }
 
     /** 拖动结束后把新顺序写回歌单。 */
@@ -575,41 +574,30 @@ public class SongListActivity extends AppCompatActivity {
     }
 
     private void enterSortMode() {
-        if (adapter.getItemCount() == 0) {
+        if (adapter == null || adapter.getItemCount() == 0) {
             Toast.makeText(this, "歌单里还没有歌曲", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (adapter.isSelectionMode()) {
-            exitSelection();
-        }
-        adapter.setSortMode(true);
-        topBarSelect.setVisibility(View.VISIBLE);
-        selectAll.setVisibility(View.GONE);
-        selectAllCircle.setVisibility(View.GONE);
-        selectAllIcon.setVisibility(View.GONE);
-        selectCount.setText("拖动歌曲右侧把手调整顺序");
-        selectionBar.setVisibility(View.GONE);
-        hideKeyboard();
+        enterEditMode();
         Toast.makeText(this, "长按歌曲并拖动即可排序", Toast.LENGTH_SHORT).show();
     }
 
     private void exitSortMode() {
-        adapter.setSortMode(false);
-        topBarSelect.setVisibility(View.GONE);
-        selectAll.setVisibility(View.VISIBLE);
-        selectAllCircle.setVisibility(View.VISIBLE);
-        selectCount.setText("");
-        persistOrder();
+        exitEditMode();
         renderList();
     }
 
     private void updateSelectionCount(int count) {
-        if (adapter == null || adapter.isSortMode()) {
+        if (adapter == null) {
             return;
         }
         int total = adapter.getItemCount();
         boolean all = total > 0 && count == total;
-        selectCount.setText(count == 0 ? "" : "已选 " + count + " 首");
+        if (count == 0) {
+            selectCount.setText("点击勾选 · 拖动右侧把手排序");
+        } else {
+            selectCount.setText("已选 " + count + " 首 · 拖动把手排序");
+        }
         selectAllCircle.setVisibility(all ? View.GONE : View.VISIBLE);
         selectAllIcon.setVisibility(all ? View.VISIBLE : View.GONE);
     }
@@ -786,13 +774,7 @@ public class SongListActivity extends AppCompatActivity {
                     startActivity(intent(this, TYPE_HISTORY));
                 }));
 
-        container.addView(menuRow(R.drawable.ic_check_circle_outline, "多选歌曲", null, false, false, null,
-                v -> {
-                    dialog.dismiss();
-                    enterSelection();
-                }));
-
-        container.addView(menuRow(R.drawable.ic_sort, "更改歌曲排序", null, false, false, null,
+        container.addView(menuRow(R.drawable.ic_sort, "编辑歌曲（多选 / 排序）", null, false, false, null,
                 v -> {
                     dialog.dismiss();
                     enterSortMode();
@@ -1358,28 +1340,40 @@ public class SongListActivity extends AppCompatActivity {
         reload();
     }
 
-    private void enterSelection() {
-        adapter.setSelectionMode(true);
+    /**
+     * 进入编辑态：多选 + 排序合二为一。
+     * 长按任意歌曲进入；此时左侧出现勾选框，右侧出现拖拽把手，二者可以同时使用。
+     */
+    private void enterEditMode() {
+        if (adapter == null || adapter.isEditMode()) {
+            return;
+        }
+        adapter.setEditMode(true);
         topBarSelect.setVisibility(View.VISIBLE);
         selectAll.setVisibility(View.VISIBLE);
         selectAllCircle.setVisibility(View.VISIBLE);
         selectAllIcon.setVisibility(View.GONE);
-        selectCount.setText("");
+        selectCount.setText("点击勾选 · 拖动右侧把手排序");
         selectionBar.setVisibility(View.VISIBLE);
-        findViewById(R.id.list_multi).setVisibility(View.GONE);
         boolean removable = TYPE_PLAYLIST.equals(type) || TYPE_DOWNLOAD.equals(type) || isFavorite;
         findViewById(R.id.list_batch_remove).setVisibility(removable ? View.VISIBLE : View.GONE);
+        hideKeyboard();
     }
 
-    private void exitSelection() {
-        if (adapter == null || !adapter.isSelectionMode()) {
+    private void exitEditMode() {
+        if (adapter == null || !adapter.isEditMode()) {
             return;
         }
-        adapter.setSelectionMode(false);
+        adapter.setEditMode(false);
         topBarSelect.setVisibility(View.GONE);
         selectionBar.setVisibility(View.GONE);
-        findViewById(R.id.list_multi).setVisibility(View.VISIBLE);
         selectCount.setText("");
+        persistOrder();
+    }
+
+    /** 兼容旧调用点。 */
+    private void exitSelection() {
+        exitEditMode();
     }
 
     private String qualityName(String q) {
