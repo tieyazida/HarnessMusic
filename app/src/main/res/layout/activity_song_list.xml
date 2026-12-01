@@ -394,5 +394,10 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/bg_mini_player"
+        android:clipChildren="false"
+        android:gravity="center_vertical"
+        android:paddingStart="0dp"
+        android:paddingEnd="14dp"
+        android:paddingVertical="0dp"
         android:visibility="gone" />
 </LinearLayout>

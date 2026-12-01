@@ -126,15 +126,12 @@ public class QueueAdapter extends RecyclerView.Adapter<QueueAdapter.VH> {
             }
         });
         holder.drag.setOnTouchListener((view, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && listener != null) {
-                // 必须延后一帧再 startDrag：这次 ACTION_DOWN 还没派发给 RecyclerView，
-                // ItemTouchHelper 此时记录的按下坐标是上一轮的旧值（甚至是 0,0），
-                // 立刻开始拖动会让条目瞬间飞出屏幕，看起来就像「拖不动」。
-                view.post(() -> {
-                    if (holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
-                        listener.onStartDrag(holder);
-                    }
-                });
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && listener != null
+                    && holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
+                // 与歌单页 SongAdapter 完全一致的写法：直接 startDrag。
+                // RecyclerView 的 onInterceptTouchEvent 先于子 View 的 OnTouchListener 执行，
+                // 按下坐标已经记录好了，这里不需要（也不应该）延后一帧。
+                listener.onStartDrag(holder);
             }
             // 返回 false，把事件继续交给 RecyclerView，拖动才能正常跟踪手指。
             return false;
