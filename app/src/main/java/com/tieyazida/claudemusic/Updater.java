@@ -46,15 +46,16 @@ public final class Updater {
     /** 最新 release 接口；仓库公开，无需鉴权。 */
     private static final String API_LATEST =
             "https://api.github.com/repos/tieyazida/HarnessMusic/releases/latest";
+    /** release 页面兜底地址。 */
+    private static final String PAGE_LATEST =
+            "https://github.com/tieyazida/HarnessMusic/releases/latest";
     /**
      * 加速前缀：国内直连 github 经常超时，按顺序换源，全部失败再回落到原始地址。
      * 用法就是「前缀 + 原始 URL」。
      */
     private static final String[] PROXIES = {
-            "https://gh-proxy.com/",
-            "https://ghproxy.net/",
             "https://ghfast.top/",
-            "https://github.moeyy.xyz/",
+            "https://gh-proxy.com/",
     };
 
     private static boolean checking;
@@ -197,8 +198,8 @@ public final class Updater {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(apiUrl).openConnection();
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(12000);
+            conn.setConnectTimeout(2500);
+            conn.setReadTimeout(5000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
@@ -305,6 +306,21 @@ public final class Updater {
         later.setOnClickListener(v -> dialog.dismiss());
         buttons.addView(later);
 
+        // 加速源在手机上经常抽风，直接给一条「去网页下载」的活路。
+        TextView web = new TextView(activity);
+        web.setText(R.string.update_open_web);
+        web.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
+        web.setTextSize(13);
+        web.setGravity(Gravity.CENTER);
+        web.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
+        web.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f));
+        web.setOnClickListener(v -> {
+            dialog.dismiss();
+            openPage(activity, info.pageUrl);
+        });
+        buttons.addView(web);
+
         TextView now = new TextView(activity);
         now.setText(R.string.update_now);
         now.setTextColor(Color.WHITE);
@@ -409,8 +425,7 @@ public final class Updater {
                     return;
                 }
                 if (failure != null) {
-                    Toast.makeText(activity, R.string.update_download_failed,
-                            Toast.LENGTH_SHORT).show();
+                    showFallbackDialog(activity, info);
                     return;
                 }
                 install(activity, apk);
@@ -443,8 +458,8 @@ public final class Updater {
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(20000);
+            conn.setConnectTimeout(4000);
+            conn.setReadTimeout(15000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("User-Agent", "HarnessMusic-Android");
             int code = conn.getResponseCode();
@@ -479,6 +494,91 @@ public final class Updater {
             if (conn != null) {
                 conn.disconnect();
             }
+        }
+    }
+
+    /** 自动下载失败时的退路：说明情况，并给一个「用浏览器下载」的按钮。 */
+    private static void showFallbackDialog(final Activity activity, final ReleaseInfo info) {
+        final Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_love_panel);
+        int pad = dp(activity, 20);
+        box.setPadding(pad, dp(activity, 22), pad, dp(activity, 14));
+
+        TextView title = new TextView(activity);
+        title.setText(R.string.update_download_failed);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        box.addView(title);
+
+        TextView hint = new TextView(activity);
+        hint.setText(R.string.update_download_failed_hint);
+        hint.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
+        hint.setTextSize(12);
+        hint.setPadding(0, dp(activity, 8), 0, 0);
+        box.addView(hint);
+
+        LinearLayout buttons = new LinearLayout(activity);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttonsLp.topMargin = dp(activity, 18);
+        buttons.setLayoutParams(buttonsLp);
+
+        TextView cancel = new TextView(activity);
+        cancel.setText(R.string.update_later);
+        cancel.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
+        cancel.setTextSize(14);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
+        cancel.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        buttons.addView(cancel);
+
+        TextView web = new TextView(activity);
+        web.setText(R.string.update_open_web);
+        web.setTextColor(Color.WHITE);
+        web.setTextSize(14);
+        web.setTypeface(null, android.graphics.Typeface.BOLD);
+        web.setGravity(Gravity.CENTER);
+        web.setBackgroundResource(R.drawable.bg_red_circle);
+        web.setPadding(dp(activity, 18), dp(activity, 10), dp(activity, 18), dp(activity, 10));
+        web.setOnClickListener(v -> {
+            dialog.dismiss();
+            openPage(activity, info.pageUrl);
+        });
+        buttons.addView(web);
+        box.addView(buttons);
+
+        dialog.setContentView(box);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setGravity(Gravity.CENTER);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            window.setDimAmount(0.55f);
+            window.setLayout(Math.min(Math.round(activity.getResources()
+                    .getDisplayMetrics().widthPixels * 0.88f), dp(activity, 380)),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.setCanceledOnTouchOutside(true);
+        dialog.show();
+    }
+
+    /** 打开 release 页面（浏览器里能直接下 APK，作为自动下载失败时的退路）。 */
+    private static void openPage(Activity activity, String url) {
+        String target = TextUtils.isEmpty(url) ? PAGE_LATEST : url;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(activity, R.string.update_download_failed, Toast.LENGTH_SHORT).show();
         }
     }
 

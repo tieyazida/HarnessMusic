@@ -171,4 +171,6 @@
     <string name="update_downloading">正在下载… %1$d%%</string>
     <string name="update_download_failed">下载失败，请稍后重试</string>
     <string name="update_need_install_permission">请允许「安装未知应用」后重新点击更新</string>
+    <string name="update_open_web">去网页下载</string>
+    <string name="update_download_failed_hint">应用内下载没成功。点「去网页下载」用浏览器打开 Release 页面，直接下载 APK 安装即可。</string>
 </resources>
