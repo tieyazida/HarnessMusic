@@ -38,6 +38,7 @@ public class PlaylistScrollBar extends View {
     private final RectF thumbRect = new RectF();
 
     private RecyclerView recyclerView;
+    private RecyclerView.Adapter<?> observedAdapter;
     private OnDragListener onDragListener;
     private boolean listenersRegistered;
     private boolean dragging;
@@ -139,10 +140,27 @@ public class PlaylistScrollBar extends View {
         }
         recyclerView.addOnScrollListener(scrollListener);
         recyclerView.addOnLayoutChangeListener(layoutChangeListener);
-        if (recyclerView.getAdapter() != null) {
-            recyclerView.getAdapter().registerAdapterDataObserver(dataObserver);
-        }
         listenersRegistered = true;
+        syncDataObserver();
+    }
+
+    /**
+     * 跟随 RecyclerView 当前的 adapter 注册/迁移数据观察者。
+     * attachToRecyclerView 常常早于 setAdapter，此时拿不到 adapter，
+     * 必须在每次刷新时重新对一次，否则数据变化后滑块不会更新。
+     */
+    private void syncDataObserver() {
+        RecyclerView.Adapter<?> adapter = recyclerView == null ? null : recyclerView.getAdapter();
+        if (adapter == observedAdapter) {
+            return;
+        }
+        if (observedAdapter != null) {
+            observedAdapter.unregisterAdapterDataObserver(dataObserver);
+        }
+        observedAdapter = adapter;
+        if (observedAdapter != null) {
+            observedAdapter.registerAdapterDataObserver(dataObserver);
+        }
     }
 
     private void unregisterListeners() {
@@ -152,9 +170,10 @@ public class PlaylistScrollBar extends View {
         if (recyclerView != null) {
             recyclerView.removeOnScrollListener(scrollListener);
             recyclerView.removeOnLayoutChangeListener(layoutChangeListener);
-            if (recyclerView.getAdapter() != null) {
-                recyclerView.getAdapter().unregisterAdapterDataObserver(dataObserver);
-            }
+        }
+        if (observedAdapter != null) {
+            observedAdapter.unregisterAdapterDataObserver(dataObserver);
+            observedAdapter = null;
         }
         listenersRegistered = false;
     }
@@ -179,6 +198,9 @@ public class PlaylistScrollBar extends View {
     }
 
     private void updateThumb() {
+        if (recyclerView != null && listenersRegistered) {
+            syncDataObserver();
+        }
         if (recyclerView == null || recyclerView.getAdapter() == null || getHeight() <= 0) {
             hasThumb = false;
             invalidate();

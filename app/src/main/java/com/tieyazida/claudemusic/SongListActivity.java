@@ -99,6 +99,7 @@ public class SongListActivity extends AppCompatActivity {
     private LinearLayout topBarSelect;
     private LinearLayout searchBar;
     private LinearLayout selectionBar;
+    private LinearLayout emptyBox;
     private TextView empty;
     private View playAll;
     private TextView selectAll;
@@ -167,8 +168,9 @@ public class SongListActivity extends AppCompatActivity {
         store = LibraryStore.get(this);
 
         titleView = findViewById(R.id.list_title);
-        empty = findViewById(R.id.list_empty);
-        TextView emptyText = findViewById(R.id.list_empty_text);
+        emptyBox = findViewById(R.id.list_empty);
+        empty = findViewById(R.id.list_empty_text);
+        TextView emptyText = empty;
         topBarNormal = findViewById(R.id.list_topbar_normal);
         topBarSelect = findViewById(R.id.list_topbar_select);
         searchBar = findViewById(R.id.list_search_bar);
@@ -1009,7 +1011,7 @@ public class SongListActivity extends AppCompatActivity {
     }
 
     private void scanLocal() {
-        empty.setVisibility(View.GONE);
+        emptyBox.setVisibility(View.GONE);
         TaskRunner.run(() -> {
             List<Song> songs = LocalMusicScanner.scan(this);
             TaskRunner.runOnMain(() -> {
@@ -1050,12 +1052,12 @@ public class SongListActivity extends AppCompatActivity {
         boolean noResult = !noData && visible.isEmpty();
         if (noData) {
             empty.setText(emptyHint);
-            empty.setVisibility(View.VISIBLE);
+            emptyBox.setVisibility(View.VISIBLE);
         } else if (noResult) {
             empty.setText(R.string.no_result);
-            empty.setVisibility(View.VISIBLE);
+            emptyBox.setVisibility(View.VISIBLE);
         } else {
-            empty.setVisibility(View.GONE);
+            emptyBox.setVisibility(View.GONE);
         }
         playAll.setVisibility(noData || noResult ? View.GONE : View.VISIBLE);
         searchClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
