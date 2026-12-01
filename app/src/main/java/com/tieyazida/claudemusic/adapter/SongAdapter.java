@@ -309,10 +309,11 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             }
             return false;
         });
+        // 按住把手立刻开始拖动。这里必须返回 false：让 RecyclerView 自己处理 ACTION_DOWN，
+        // 它才会记录初始触摸坐标，否则 ItemTouchHelper 以 (0,0) 为起点，条目会瞬间飞出屏幕。
         holder.drag.setOnTouchListener((view, event) -> {
             if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && dragStart != null) {
                 dragStart.onDragStart(holder);
-                return true;
             }
             return false;
         });

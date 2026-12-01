@@ -215,7 +215,7 @@
 
         <com.tieyazida.claudemusic.PlaylistScrollBar
             android:id="@+id/list_scrollbar"
-            android:layout_width="26dp"
+            android:layout_width="16dp"
             android:layout_height="match_parent"
             android:layout_gravity="end" />
 

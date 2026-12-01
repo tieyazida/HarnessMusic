@@ -525,8 +525,9 @@ public class SongListActivity extends AppCompatActivity {
 
             @Override
             public boolean isLongPressDragEnabled() {
-                // 长按用于进入编辑态，拖动统一由右侧把手发起，避免两种手势打架。
-                return false;
+                // 非编辑态长按是「进入编辑态」，交给条目自己处理；
+                // 编辑态里长按整行则直接开始拖动，给把手之外留一个更大的抓手。
+                return adapter != null && adapter.isEditMode();
             }
 
             @Override
@@ -1349,6 +1350,9 @@ public class SongListActivity extends AppCompatActivity {
             return;
         }
         adapter.setEditMode(true);
+        // 编辑态隐藏右侧滚动条：它 26dp 的触摸区域正好压住拖拽把手，
+        // 一按把手就被滚动条抢走手势，列表直接跳到手指位置。
+        scrollBar.setVisibility(View.GONE);
         topBarSelect.setVisibility(View.VISIBLE);
         selectAll.setVisibility(View.VISIBLE);
         selectAllCircle.setVisibility(View.VISIBLE);
@@ -1365,6 +1369,8 @@ public class SongListActivity extends AppCompatActivity {
             return;
         }
         adapter.setEditMode(false);
+        scrollBar.setVisibility(View.VISIBLE);
+        scrollBar.refresh();
         topBarSelect.setVisibility(View.GONE);
         selectionBar.setVisibility(View.GONE);
         selectCount.setText("");
