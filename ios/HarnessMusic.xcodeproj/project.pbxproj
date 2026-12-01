@@ -1,0 +1,323 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AC0000000000000000000001 = {isa = PBXBuildFile; fileRef = AB0000000000000000000001; };
+		AC0000000000000000000002 = {isa = PBXBuildFile; fileRef = AB0000000000000000000002; };
+		AC0000000000000000000003 = {isa = PBXBuildFile; fileRef = AB0000000000000000000003; };
+		AC0000000000000000000004 = {isa = PBXBuildFile; fileRef = AB0000000000000000000004; };
+		AC0000000000000000000005 = {isa = PBXBuildFile; fileRef = AB0000000000000000000005; };
+		AC0000000000000000000006 = {isa = PBXBuildFile; fileRef = AB0000000000000000000006; };
+		AC0000000000000000000007 = {isa = PBXBuildFile; fileRef = AB0000000000000000000007; };
+		AC0000000000000000000008 = {isa = PBXBuildFile; fileRef = AB0000000000000000000008; };
+		AC0000000000000000000009 = {isa = PBXBuildFile; fileRef = AB0000000000000000000009; };
+		AC0000000000000000000010 = {isa = PBXBuildFile; fileRef = AB000000000000000000000A; };
+		AC0000000000000000000011 = {isa = PBXBuildFile; fileRef = AB000000000000000000000B; };
+		AC0000000000000000000010 = {isa = PBXBuildFile; fileRef = AB000000000000000000000C; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AB0000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarnessMusicApp.swift; sourceTree = "<group>"; };
+		AB0000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Song.swift; sourceTree = "<group>"; };
+		AB0000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeteaseAPI.swift; sourceTree = "<group>"; };
+		AB0000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackManager.swift; sourceTree = "<group>"; };
+		AB0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesStore.swift; sourceTree = "<group>"; };
+		AB0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerBar.swift; sourceTree = "<group>"; };
+		AB000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueueView.swift; sourceTree = "<group>"; };
+		AB000000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
+		AB000000000000000000000C = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AB000000000000000000000D = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HarnessMusic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000000008 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000006 /* HarnessMusic */,
+				AA0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000005 /* HarnessMusic.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000006 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000001 /* HarnessMusicApp.swift */,
+				AA0000000000000000000010 /* Models */,
+				AA0000000000000000000011 /* API */,
+				AA0000000000000000000012 /* Player */,
+				AA0000000000000000000013 /* Views */,
+				AB000000000000000000000C /* Assets.xcassets */,
+				AB000000000000000000000D /* Info.plist */,
+			);
+			path = HarnessMusic;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000002 /* Song.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000011 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000003 /* NeteaseAPI.swift */,
+			);
+			path = API;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000012 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000004 /* PlaybackManager.swift */,
+				AB0000000000000000000005 /* FavoritesStore.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000013 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000006 /* RootView.swift */,
+				AB0000000000000000000007 /* HomeView.swift */,
+				AB0000000000000000000008 /* PlayerView.swift */,
+				AB0000000000000000000009 /* MiniPlayerBar.swift */,
+				AB000000000000000000000A /* QueueView.swift */,
+				AB000000000000000000000B /* FavoritesView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000000004 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "HarnessMusic" */;
+			buildPhases = (
+				AA0000000000000000000007 /* Sources */,
+				AA0000000000000000000008 /* Frameworks */,
+				AA0000000000000000000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HarnessMusic;
+			productName = HarnessMusic;
+			productReference = AA0000000000000000000005 /* HarnessMusic.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000000001 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AA0000000000000000000004 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "HarnessMusic" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = AA0000000000000000000002;
+			productRefGroup = AA0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000000004 /* HarnessMusic */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000000009 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000010 /* Assets.xcassets */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000000007 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000001 /* HarnessMusicApp.swift */,
+				AC0000000000000000000002 /* Song.swift */,
+				AC0000000000000000000003 /* NeteaseAPI.swift */,
+				AC0000000000000000000004 /* PlaybackManager.swift */,
+				AC0000000000000000000005 /* FavoritesStore.swift */,
+				AC0000000000000000000006 /* RootView.swift */,
+				AC0000000000000000000007 /* HomeView.swift */,
+				AC0000000000000000000008 /* PlayerView.swift */,
+				AC0000000000000000000009 /* MiniPlayerBar.swift */,
+				AC0000000000000000000010 /* QueueView.swift */,
+				AC0000000000000000000011 /* FavoritesView.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000000000000000000000C = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA000000000000000000000D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA000000000000000000000E = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HarnessMusic/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HarnessMusic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.9.9;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tieyazida.harnessmusic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA000000000000000000000F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HarnessMusic/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HarnessMusic;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.9.9;
+				PRODUCT_BUNDLE_IDENTIFIER = com.tieyazida.harnessmusic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000000000000000000000A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000000000000000000000C /* Debug */,
+				AA000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA000000000000000000000B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000000000000000000000E /* Debug */,
+				AA000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA0000000000000000000001 /* Project object */;
+}

@@ -1,6 +1,6 @@
 # HarnessMusic
 
-一款 Android 本地音乐播放器 / 在线音乐聚合客户端，纯 Java + AndroidX 实现。
+一款本地音乐播放器 / 在线音乐聚合客户端。Android 版为纯 Java + AndroidX，iOS 版为 SwiftUI（见 [`ios/`](ios/README.md)）。
 深色沉浸式 UI：黑胶唱片播放页、逐行滚动歌词、可拖拽歌单滚动条、底部迷你播放条。
 
 > 项目原名 ClaudeMusic，应用显示名为 **HarnessMusic**。
@@ -42,6 +42,17 @@
 - 本地音乐扫描（`READ_MEDIA_AUDIO`）。
 - 下载：音频写入系统音乐库 `Music/ClaudeMusic`，歌曲记录保存 `content://` URI，之后播放完全离线。
 - 缓存管理：设置抽屉里的缓存总览 + 详细清理（逐张图片 / 逐首音频选择删除）。
+
+## iOS 版
+
+`ios/` 下是一份完整的 SwiftUI 工程，与 Android 版共用网易云公开接口：
+
+- 搜索、播放（AVPlayer + 后台音频 + 锁屏控制）、逐行歌词、播放队列（拖动排序 / 左滑删除）、收藏
+- 打开方式：`open ios/HarnessMusic.xcodeproj`，选自己的 Team 直接 Run
+- 打未签名 IPA：`cd ios && ./Scripts/build-ipa.sh`；也可把 `ios/ci/ios.yml` 复制到 `.github/workflows/` 在 macOS runner 上出包
+
+> iOS 没有「下载即装」的分发方式，IPA 必须用你自己的 Apple ID / 开发者证书签名后才能安装。
+> 详见 [ios/README.md](ios/README.md)。
 
 ## 技术栈
 
