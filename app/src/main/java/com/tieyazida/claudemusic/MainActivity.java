@@ -75,6 +75,9 @@ public class MainActivity extends AppCompatActivity {
         });
         // 进入软件默认展示「我的」。
         binding.bottomNav.setSelectedItemId(R.id.nav_mine);
+
+        // 启动时静默检查更新（内部有 6 小时节流，失败不打扰用户）。
+        Updater.checkOnLaunch(this);
     }
 
     /** 后台读取音质设置与上次播放队列，避免启动时阻塞主线程。 */

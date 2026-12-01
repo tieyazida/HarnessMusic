@@ -60,6 +60,11 @@ public final class SettingsDrawer {
                         dialog::dismiss));
         content.findViewById(R.id.drawer_love).setOnClickListener(v ->
                 LovePowerDialog.show(context));
+        content.findViewById(R.id.drawer_update).setOnClickListener(v -> {
+            if (context instanceof android.app.Activity) {
+                Updater.checkManually((android.app.Activity) context);
+            }
+        });
 
         dialog.setCanceledOnTouchOutside(true);
         dialog.show();
