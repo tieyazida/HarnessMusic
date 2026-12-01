@@ -173,4 +173,6 @@
     <string name="update_need_install_permission">请允许「安装未知应用」后重新点击更新</string>
     <string name="update_open_web">去网页下载</string>
     <string name="update_download_failed_hint">应用内下载没成功。点「去网页下载」用浏览器打开 Release 页面，直接下载 APK 安装即可。</string>
+    <string name="update_download_path">保存位置：%1$s</string>
+    <string name="update_cache_tip">若想清理：系统设置 → 应用 → HarnessMusic → 清除缓存</string>
 </resources>

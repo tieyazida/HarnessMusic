@@ -302,54 +302,41 @@ public final class Updater {
             box.addView(scroll);
         }
 
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonsLp.topMargin = dp(activity, 20);
-        buttons.setLayoutParams(buttonsLp);
-
-        TextView later = new TextView(activity);
-        later.setText(R.string.update_later);
-        later.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
-        later.setTextSize(14);
-        later.setGravity(Gravity.CENTER);
-        later.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
-        later.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        later.setOnClickListener(v -> dialog.dismiss());
-        buttons.addView(later);
-
-        // 加速源在手机上经常抽风，直接给一条「去网页下载」的活路。
-        TextView web = new TextView(activity);
-        web.setText(R.string.update_open_web);
-        web.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
-        web.setTextSize(13);
-        web.setGravity(Gravity.CENTER);
-        web.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
-        web.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f));
-        web.setOnClickListener(v -> {
-            dialog.dismiss();
-            openPage(activity, info.pageUrl);
-        });
-        buttons.addView(web);
-
-        TextView now = new TextView(activity);
-        now.setText(R.string.update_now);
-        now.setTextColor(Color.WHITE);
-        now.setTextSize(14);
-        now.setTypeface(null, android.graphics.Typeface.BOLD);
-        now.setGravity(Gravity.CENTER);
-        now.setBackgroundResource(R.drawable.bg_red_circle);
-        now.setPadding(dp(activity, 18), dp(activity, 10), dp(activity, 18), dp(activity, 10));
+        // 立即更新：整行红色胶囊
+        TextView now = capsule(activity, activity.getString(R.string.update_now), true);
+        LinearLayout.LayoutParams nowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 44));
+        nowLp.topMargin = dp(activity, 20);
+        now.setLayoutParams(nowLp);
         now.setOnClickListener(v -> {
             dialog.dismiss();
             startDownload(activity, info);
         });
-        buttons.addView(now);
-        box.addView(buttons);
+        box.addView(now);
+
+        // 次要操作并排：稍后 / 去网页下载（加速源抽风时的退路）
+        LinearLayout secondary = new LinearLayout(activity);
+        secondary.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams secondaryLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        secondaryLp.topMargin = dp(activity, 10);
+        secondary.setLayoutParams(secondaryLp);
+
+        TextView later = capsule(activity, activity.getString(R.string.update_later), false);
+        LinearLayout.LayoutParams laterLp = new LinearLayout.LayoutParams(0, dp(activity, 42), 1f);
+        laterLp.rightMargin = dp(activity, 10);
+        later.setLayoutParams(laterLp);
+        later.setOnClickListener(v -> dialog.dismiss());
+        secondary.addView(later);
+
+        TextView web = capsule(activity, activity.getString(R.string.update_open_web), false);
+        web.setLayoutParams(new LinearLayout.LayoutParams(0, dp(activity, 42), 1f));
+        web.setOnClickListener(v -> {
+            dialog.dismiss();
+            openPage(activity, info.pageUrl);
+        });
+        secondary.addView(web);
+        box.addView(secondary);
 
         dialog.setContentView(box);
         Window window = dialog.getWindow();
@@ -398,6 +385,27 @@ public final class Updater {
         bar.setLayoutParams(barLp);
         box.addView(bar);
 
+        final File dir = new File(activity.getCacheDir(), "update");
+        if (!dir.exists() && !dir.mkdirs()) {
+            Toast.makeText(activity, R.string.update_download_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final TextView pathLabel = new TextView(activity);
+        pathLabel.setTextColor(ContextCompat.getColor(activity, R.color.text_hint));
+        pathLabel.setTextSize(10);
+        pathLabel.setPadding(0, dp(activity, 10), 0, 0);
+        pathLabel.setText(activity.getString(R.string.update_download_path,
+                dir.getAbsolutePath()));
+        box.addView(pathLabel);
+
+        final TextView cacheTip = new TextView(activity);
+        cacheTip.setTextColor(ContextCompat.getColor(activity, R.color.text_hint));
+        cacheTip.setTextSize(10);
+        cacheTip.setPadding(0, dp(activity, 4), 0, 0);
+        cacheTip.setText(R.string.update_cache_tip);
+        box.addView(cacheTip);
+
         progressDialog.setContentView(box);
         progressDialog.setCancelable(false);
         Window window = progressDialog.getWindow();
@@ -412,12 +420,6 @@ public final class Updater {
         }
         progressDialog.show();
 
-        final File dir = new File(activity.getCacheDir(), "update");
-        if (!dir.exists() && !dir.mkdirs()) {
-            progressDialog.dismiss();
-            Toast.makeText(activity, R.string.update_download_failed, Toast.LENGTH_SHORT).show();
-            return;
-        }
         final File apk = new File(dir, "HarnessMusic-" + info.version + ".apk");
         TaskRunner.run(() -> {
             Exception error = null;
@@ -512,6 +514,22 @@ public final class Updater {
         }
     }
 
+    /** 胶囊按钮：primary=true 时是实心红，否则是半透明灰。 */
+    private static TextView capsule(Context context, String text, boolean primary) {
+        TextView view = new TextView(context);
+        view.setText(text);
+        view.setTextSize(14);
+        view.setGravity(Gravity.CENTER);
+        view.setSingleLine(true);
+        view.setIncludeFontPadding(false);
+        view.setTextColor(Color.WHITE);
+        view.setBackgroundResource(primary
+                ? R.drawable.bg_update_capsule : R.drawable.bg_update_ghost);
+        view.setTypeface(null, primary ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        view.setPadding(dp(context, 16), 0, dp(context, 16), 0);
+        return view;
+    }
+
     /** 自动下载失败时的退路：说明情况，并给一个「用浏览器下载」的按钮。 */
     private static void showFallbackDialog(final Activity activity, final ReleaseInfo info) {
         final Dialog dialog = new Dialog(activity);
@@ -536,39 +554,24 @@ public final class Updater {
         hint.setPadding(0, dp(activity, 8), 0, 0);
         box.addView(hint);
 
-        LinearLayout buttons = new LinearLayout(activity);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams buttonsLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonsLp.topMargin = dp(activity, 18);
-        buttons.setLayoutParams(buttonsLp);
-
-        TextView cancel = new TextView(activity);
-        cancel.setText(R.string.update_later);
-        cancel.setTextColor(ContextCompat.getColor(activity, R.color.text_secondary));
-        cancel.setTextSize(14);
-        cancel.setGravity(Gravity.CENTER);
-        cancel.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
-        cancel.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        cancel.setOnClickListener(v -> dialog.dismiss());
-        buttons.addView(cancel);
-
-        TextView web = new TextView(activity);
-        web.setText(R.string.update_open_web);
-        web.setTextColor(Color.WHITE);
-        web.setTextSize(14);
-        web.setTypeface(null, android.graphics.Typeface.BOLD);
-        web.setGravity(Gravity.CENTER);
-        web.setBackgroundResource(R.drawable.bg_red_circle);
-        web.setPadding(dp(activity, 18), dp(activity, 10), dp(activity, 18), dp(activity, 10));
+        TextView web = capsule(activity, activity.getString(R.string.update_open_web), true);
+        LinearLayout.LayoutParams webLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 44));
+        webLp.topMargin = dp(activity, 18);
+        web.setLayoutParams(webLp);
         web.setOnClickListener(v -> {
             dialog.dismiss();
             openPage(activity, info.pageUrl);
         });
-        buttons.addView(web);
-        box.addView(buttons);
+        box.addView(web);
+
+        TextView cancel = capsule(activity, activity.getString(R.string.update_later), false);
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 42));
+        cancelLp.topMargin = dp(activity, 10);
+        cancel.setLayoutParams(cancelLp);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        box.addView(cancel);
 
         dialog.setContentView(box);
         Window window = dialog.getWindow();
