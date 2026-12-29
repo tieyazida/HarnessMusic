@@ -135,15 +135,28 @@ public final class LxSourceDialog {
                 fileBtn.setOnClickListener(v -> {
                     fileBtn.setEnabled(false);
                     fileBtn.setText("正在导入…");
-                    LxSourcePool.importBuiltIn(activity, (ok, fail, errors) -> activity.runOnUiThread(() -> {
-                        fileBtn.setEnabled(true);
-                        fileBtn.setText("音源池");
-                        String msg = ok > 0
-                                ? "已自动安装 " + ok + " 个音源" + (fail > 0 ? "，失败 " + fail + " 个" : "")
-                                : "音源池导入失败，请检查网络";
-                        Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
-                        refresh[0].run();
-                    }));
+                    LxSourcePool.importBuiltIn(activity, new LxSourcePool.Callback() {
+                        @Override
+                        public void onProgress(int done, int total, String name) {
+                            activity.runOnUiThread(() -> {
+                                if (fileBtn.isEnabled()) return;
+                                fileBtn.setText("导入中 " + Math.min(done, total) + "/" + total);
+                            });
+                        }
+
+                        @Override
+                        public void onDone(int ok, int fail, java.util.List<String> errors) {
+                            activity.runOnUiThread(() -> {
+                                fileBtn.setEnabled(true);
+                                fileBtn.setText("音源池");
+                                String msg = ok > 0
+                                        ? "已自动安装 " + ok + " 个音源" + (fail > 0 ? "，失败 " + fail + " 个（可在自定义音源里逐个重试）" : "")
+                                        : "音源池导入失败，请检查网络或稍后重试";
+                                Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
+                                refresh[0].run();
+                            });
+                        }
+                    });
                 });
             }
         });

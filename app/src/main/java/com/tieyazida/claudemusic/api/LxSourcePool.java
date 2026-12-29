@@ -22,6 +22,16 @@ import java.util.List;
  */
 public final class LxSourcePool {
     private static final String TAG = "LxSourcePool";
+    /** 国内直连 raw.githubusercontent 经常超时：与更新下载一致，走加速前缀按顺序换源。 */
+    private static final String[] MIRRORS = {
+            "https://gh-proxy.org/",
+            "https://v6.gh-proxy.org/",
+            "https://v4.gh-proxy.org/",
+            "https://cdn.gh-proxy.org/",
+            "https://axisnow.gh-proxy.org/",
+            "https://ghproxy.net/",
+            "https://ghfast.top/",
+    };
     private static final String PREFS = "lx_sources_pool";
     private static final String KEY_POOL_URL = "pool_url";
 
@@ -81,9 +91,13 @@ public final class LxSourcePool {
             int fail = 0;
             List<String> errors = new ArrayList<>();
             LxSourceManager manager = LxSourceManager.get(app);
-            for (Item item : builtIn()) {
+            List<Item> items = builtIn();
+            int total = items.size();
+            for (int i = 0; i < total; i++) {
+                Item item = items.get(i);
+                if (cb != null) cb.onProgress(i, total, item.name);
                 try {
-                    String script = download(item.url, 30000);
+                    String script = downloadWithFallback(item.url, 30000);
                     if (script == null || script.trim().isEmpty()) throw new IllegalStateException("empty");
                     String id = manager.upsertScript(item.id, item.name, item.url, script);
                     if (id != null) ok++;
@@ -93,6 +107,7 @@ public final class LxSourcePool {
                     errors.add(item.name + ": " + e.getMessage());
                     Log.w(TAG, "import " + item.id + " failed: " + e.getMessage());
                 }
+                if (cb != null) cb.onProgress(i + 1, total, item.name);
             }
             final int fOk = ok, fFail = fail;
             if (cb != null) cb.onDone(fOk, fFail, errors);
@@ -108,7 +123,7 @@ public final class LxSourcePool {
             List<String> errors = new ArrayList<>();
             LxSourceManager manager = LxSourceManager.get(app);
             try {
-                String body = download(url, 30000);
+                String body = downloadWithFallback(url, 30000);
                 if (body == null) throw new IllegalStateException("empty");
                 String trimmed = body.trim();
                 if (trimmed.startsWith("[")) {
@@ -119,7 +134,7 @@ public final class LxSourcePool {
                         String itemUrl = o.optString("url", "");
                         if (itemUrl.isEmpty()) continue;
                         try {
-                            String script = download(itemUrl, 30000);
+                            String script = downloadWithFallback(itemUrl, 30000);
                             String id = manager.upsertScript(o.optString("id", "pool-" + i),
                                     o.optString("name", ""), itemUrl, script);
                             if (id != null) ok++; else fail++;
@@ -142,10 +157,30 @@ public final class LxSourcePool {
         }, "lx-pool-custom").start();
     }
 
+    /** 依次尝试加速前缀，全部失败再直连原始地址（直连放最后，避免国内网络白等）。 */
+    private static String downloadWithFallback(String rawUrl, int timeoutMs) throws Exception {
+        List<String> candidates = new ArrayList<>();
+        if (rawUrl.startsWith("https://raw.githubusercontent.com/")
+                || rawUrl.startsWith("https://github.com/")) {
+            for (String mirror : MIRRORS) candidates.add(mirror + rawUrl);
+        }
+        candidates.add(rawUrl);
+        Exception last = null;
+        for (String candidate : candidates) {
+            try {
+                String body = download(candidate, timeoutMs);
+                if (body != null && !body.trim().isEmpty()) return body;
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new IllegalStateException("no mirror");
+    }
+
     private static String download(String rawUrl, int timeoutMs) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(rawUrl).openConnection();
         conn.setInstanceFollowRedirects(true);
-        conn.setConnectTimeout(15000);
+        conn.setConnectTimeout(8000);
         conn.setReadTimeout(timeoutMs);
         conn.setRequestProperty("User-Agent", "HarnessMusic");
         try {
@@ -167,6 +202,10 @@ public final class LxSourcePool {
     }
 
     public interface Callback {
+        /** 进度：done/total，name 为当前脚本名（实现可选）. */
+        default void onProgress(int done, int total, String name) {
+        }
+
         void onDone(int ok, int fail, List<String> errors);
     }
 }
