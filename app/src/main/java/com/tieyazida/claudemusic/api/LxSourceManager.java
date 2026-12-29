@@ -198,6 +198,44 @@ public final class LxSourceManager {
         }
     }
 
+    /** 导入或更新（同一 id 已存在则覆盖脚本内容）：用于公开音源池一键导入与刷新。 */
+    public String upsertScript(String id, String name, String url, String script) {
+        if (script == null || script.trim().isEmpty()) return null;
+        if (id == null || id.trim().isEmpty()) id = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        List<JSONObject> list = getScripts();
+        try {
+            JSONObject existing = null;
+            for (JSONObject o : list) {
+                if (id.equals(o.optString("id"))) { existing = o; break; }
+            }
+            JSONObject meta;
+            if (existing != null) {
+                meta = existing;
+            } else {
+                meta = new JSONObject();
+                meta.put("id", id);
+                list.add(0, meta);
+            }
+            String parsedName = parseHeader(script, "name");
+            if (name != null && !name.trim().isEmpty()) parsedName = name.trim();
+            meta.put("name", parsedName.isEmpty() ? "自定义音源" : parsedName);
+            meta.put("version", parseHeader(script, "version"));
+            meta.put("author", parseHeader(script, "author"));
+            meta.put("homepage", parseHeader(script, "homepage"));
+            meta.put("description", parseHeader(script, "description"));
+            meta.put("script", script);
+            if (url != null) meta.put("url", url);
+            meta.put("source", "pool");
+            meta.put("updatedAt", System.currentTimeMillis());
+            if (existing == null) meta.put("enabled", true);
+            saveScripts(list);
+            destroyRuntime(id);
+            return id;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public void removeScript(String id) {
         List<JSONObject> list = getScripts();
         List<JSONObject> keep = new ArrayList<>();

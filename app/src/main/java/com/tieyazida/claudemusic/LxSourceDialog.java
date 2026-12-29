@@ -21,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.tieyazida.claudemusic.api.LxSourceManager;
+import com.tieyazida.claudemusic.api.LxSourcePool;
 
 import org.json.JSONObject;
 
@@ -88,6 +89,7 @@ public final class LxSourceDialog {
                 String sub = "";
                 if (!meta.optString("version").isEmpty()) sub += "v" + meta.optString("version") + " ";
                 if (!meta.optString("author").isEmpty()) sub += "· " + meta.optString("author");
+                if ("pool".equals(meta.optString("source"))) sub += (sub.isEmpty() ? "" : " ") + "· 音源池";
                 if (!sub.isEmpty()) texts.addView(text(activity, sub, 11, 0xFF888888));
                 head.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -124,8 +126,25 @@ public final class LxSourceDialog {
             }
             Button fileBtn = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
             if (fileBtn != null) {
-                fileBtn.setTextColor(0xFF666666);
-                fileBtn.setOnClickListener(v -> pickFile(activity));
+                fileBtn.setText("音源池");
+                fileBtn.setTextColor(0xFFEC4141);
+                fileBtn.setOnLongClickListener(v -> {
+                    pickFile(activity);
+                    return true;
+                });
+                fileBtn.setOnClickListener(v -> {
+                    fileBtn.setEnabled(false);
+                    fileBtn.setText("正在导入…");
+                    LxSourcePool.importBuiltIn(activity, (ok, fail, errors) -> activity.runOnUiThread(() -> {
+                        fileBtn.setEnabled(true);
+                        fileBtn.setText("音源池");
+                        String msg = ok > 0
+                                ? "已自动安装 " + ok + " 个音源" + (fail > 0 ? "，失败 " + fail + " 个" : "")
+                                : "音源池导入失败，请检查网络";
+                        Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
+                        refresh[0].run();
+                    }));
+                });
             }
         });
         dialog.show();
