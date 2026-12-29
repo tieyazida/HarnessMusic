@@ -78,6 +78,8 @@ public class MainActivity extends AppCompatActivity {
 
         // 启动时静默检查更新（内部有 6 小时节流，失败不打扰用户）。
         Updater.checkOnLaunch(this);
+        // 后台预热已启用的 LX 自定义音源脚本，避免首次播放时才初始化。
+        com.tieyazida.claudemusic.api.LxSourceManager.warmUp(getApplicationContext());
     }
 
     /** 后台读取音质设置与上次播放队列，避免启动时阻塞主线程。 */

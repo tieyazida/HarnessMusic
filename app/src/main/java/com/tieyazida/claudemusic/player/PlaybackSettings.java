@@ -37,6 +37,9 @@ public final class PlaybackSettings {
 
     private static String normalizeSource(String source) {
         String value = source == null ? "" : source.trim();
-        return isSupportedSource(value) ? value : "";
+        if (isSupportedSource(value)) return value;
+        // LX 自定义音源（lx:<脚本id>）也允许设为全局音源。
+        if (value.startsWith("lx:")) return value;
+        return "";
     }
 }

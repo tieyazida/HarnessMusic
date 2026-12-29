@@ -383,7 +383,8 @@ public final class PlayerManager {
         if (appContext == null) {
             return;
         }
-        String target = PlaybackSettings.isSupportedSource(source) ? source.trim() : "";
+        String trimmed = source == null ? "" : source.trim();
+        String target = (PlaybackSettings.isSupportedSource(trimmed) || com.tieyazida.claudemusic.api.LxSourceManager.isScriptSource(trimmed)) ? trimmed : "";
         new PlaybackSettings(appContext).setGlobalSource(target);
         // 全局设置优先于歌曲此前保存的手动选择，确保队列里的每一首都从该源开始。
         for (Song song : playlist) {

@@ -65,6 +65,14 @@ public final class SettingsDrawer {
                 Updater.checkManually((android.app.Activity) context);
             }
         });
+        content.findViewById(R.id.drawer_custom_source).setOnClickListener(v -> {
+            if (context instanceof android.app.Activity) {
+                dialog.dismiss();
+                LxSourceDialog.show((android.app.Activity) context);
+            } else {
+                Toast.makeText(app, "当前界面不支持管理自定义音源", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         dialog.setCanceledOnTouchOutside(true);
         dialog.show();

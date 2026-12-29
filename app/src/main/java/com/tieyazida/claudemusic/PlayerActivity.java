@@ -45,6 +45,8 @@ import com.tieyazida.claudemusic.util.ImageLoader;
 import com.tieyazida.claudemusic.util.TaskRunner;
 import com.tieyazida.claudemusic.util.TimeUtil;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -302,6 +304,12 @@ public class PlayerActivity extends AppCompatActivity implements PlayerManager.L
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        LxSourceDialog.onActivityResult(this, requestCode, resultCode, data);
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         PlayerManager.get().removeListener(this);
@@ -465,6 +473,9 @@ public class PlayerActivity extends AppCompatActivity implements PlayerManager.L
     }
 
     private String sourceName(String source) {
+        if (com.tieyazida.claudemusic.api.LxSourceManager.isScriptSource(source)) {
+            return "自定义音源";
+        }
         switch (source == null ? "" : source) {
             case "wy": return "网易云音乐";
             case "tx": return "QQ音乐";
@@ -513,6 +524,16 @@ public class PlayerActivity extends AppCompatActivity implements PlayerManager.L
                 switchPlaybackSource(src);
             }));
         }
+        com.tieyazida.claudemusic.api.LxSourceManager lxManager = com.tieyazida.claudemusic.api.LxSourceManager.get(this);
+        for (JSONObject meta : lxManager.getScripts()) {
+            if (!meta.optBoolean("enabled", true)) continue;
+            String lxSource = com.tieyazida.claudemusic.api.LxSourceManager.scriptSourceId(meta.optString("id"));
+            String lxName = meta.optString("name", "自定义音源");
+            container.addView(sheetRow((lxSource.equals(manual) ? "✓ " : "") + "自定义音源 · " + lxName, v -> {
+                dialog.dismiss();
+                switchPlaybackSource(lxSource);
+            }));
+        }
 
         TextView globalTitle = new TextView(this);
         globalTitle.setText("全局音源（所有歌曲优先使用）");
@@ -531,6 +552,15 @@ public class PlayerActivity extends AppCompatActivity implements PlayerManager.L
             container.addView(sheetRow((src.equals(global) ? "✓ " : "") + sourceName(src), v -> {
                 dialog.dismiss();
                 switchGlobalSource(src);
+            }));
+        }
+        for (JSONObject meta : lxManager.getScripts()) {
+            if (!meta.optBoolean("enabled", true)) continue;
+            String lxSource = com.tieyazida.claudemusic.api.LxSourceManager.scriptSourceId(meta.optString("id"));
+            String lxName = meta.optString("name", "自定义音源");
+            container.addView(sheetRow((lxSource.equals(global) ? "✓ " : "") + "自定义音源 · " + lxName, v -> {
+                dialog.dismiss();
+                switchGlobalSource(lxSource);
             }));
         }
         showSheet(dialog, container);

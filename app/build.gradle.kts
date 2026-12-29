@@ -20,8 +20,8 @@ android {
         applicationId = "com.tieyazida.claudemusic"
         minSdk = 34
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.9.9"
+        versionCode = 15
+        versionName = "1.9.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.recyclerview)
     implementation(libs.zxing.core)
+    // LX Music 用户自定义音源脚本运行时（QuickJS，按 LX 官方 Android 端同样的坐标）
+    implementation("wang.harlon.quickjs:wrapper-android:2.4.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

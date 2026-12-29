@@ -1628,6 +1628,32 @@ public final class MusicSourceEngine {
         return resolvePlayUrl(song, quality, "");
     }
 
+    /** 尝试用 LX 自定义音源脚本取链（manualSource 为 lx:<脚本id> 时只试该脚本；自动模式下依次尝试全部启用脚本）。 */
+    private static String lxScriptGetUrl(Song song, String quality, String manualSource) throws Exception {
+        android.content.Context ctx = LxSourceManager.peekContext();
+        if (ctx == null) return null;
+        LxSourceManager manager = LxSourceManager.get(ctx);
+        if (!manager.hasEnabledScript()) return null;
+        String url;
+        if (LxSourceManager.isScriptSource(manualSource)) {
+            String scriptId = manualSource.substring(3);
+            List<JSONObject> scripts = manager.getScripts();
+            int index = -1;
+            for (int i = 0; i < scripts.size(); i++) {
+                if (scriptId.equals(scripts.get(i).optString("id"))) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0) return null;
+            url = manager.resolvePlayUrl(song, quality, index);
+        } else {
+            url = manager.resolvePlayUrl(song, quality);
+        }
+        if (url == null || url.isEmpty()) return null;
+        return validateUrl(url, "lx");
+    }
+
     /**
      * 解析实际播放链接。全局音源非空时，所有歌曲都只用该音源取链，
      * 取不到链接直接抛错，由播放器切到下一首（不换音源）。
@@ -1640,10 +1666,23 @@ public final class MusicSourceEngine {
         String q = quality == null ? DEFAULT_QUALITY : quality;
         String source = song.source == null ? "" : song.source;
         String global = globalSource == null ? "" : globalSource.trim();
-        if (!PLATFORM_QUALITIES.containsKey(global)) {
+        if (!PLATFORM_QUALITIES.containsKey(global) && !LxSourceManager.isScriptSource(global)) {
             global = "";
         }
         List<String> errors = new ArrayList<>();
+
+        if (LxSourceManager.isScriptSource(global)) {
+            try {
+                String url = lxScriptGetUrl(song, q, global);
+                if (url == null) {
+                    throw new Exception("自定义音源取链失败");
+                }
+                setPlaySource(song, global);
+                return new PlayUrlResult(url, global);
+            } catch (Exception e) {
+                throw new Exception("全局音源 自定义音源 播放失败: " + e.getMessage());
+            }
+        }
 
         if (!global.isEmpty()) {
             try {
@@ -1663,6 +1702,18 @@ public final class MusicSourceEngine {
 
         // 用户手动指定音源时先只尝试该音源；失败后由播放器切换下一个音源。
         String manual = song.manualSource == null ? "" : song.manualSource;
+        if (LxSourceManager.isScriptSource(manual)) {
+            try {
+                String url = lxScriptGetUrl(song, q, manual);
+                if (url == null) {
+                    throw new Exception("自定义音源取链失败");
+                }
+                setPlaySource(song, manual);
+                return new PlayUrlResult(url, manual);
+            } catch (Exception e) {
+                throw new Exception("手动音源 自定义音源 播放失败: " + e.getMessage());
+            }
+        }
         if (!manual.isEmpty() && PLATFORM_QUALITIES.containsKey(manual)) {
             try {
                 if (manual.equals(source)) {
@@ -1675,6 +1726,19 @@ public final class MusicSourceEngine {
                 return manualResult;
             } catch (Exception e) {
                 throw new Exception("手动音源 " + sourceLabel(manual) + " 播放失败: " + e.getMessage());
+            }
+        }
+
+        // 自动模式：优先尝试已导入的 LX 自定义音源脚本（用户自行配置的音源优先级最高）
+        if (global.isEmpty() && manual.isEmpty()) {
+            try {
+                String lxUrl = lxScriptGetUrl(song, q, "");
+                if (lxUrl != null) {
+                    setPlaySource(song, source);
+                    return new PlayUrlResult(lxUrl, source);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "LX 自定义音源失败: " + e.getMessage());
             }
         }
 
@@ -1957,6 +2021,9 @@ public final class MusicSourceEngine {
     }
 
     private static String sourceLabel(String source) {
+        if (LxSourceManager.isScriptSource(source)) {
+            return "自定义音源";
+        }
         switch (source == null ? "" : source) {
             case "wy":
                 return "网易云";
